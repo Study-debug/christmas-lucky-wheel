@@ -186,25 +186,80 @@ h1 span { display: block; color: var(--gold); }
   pointer-events: none;
 }
 
-.wheel-label {
+.wheel-gift {
   position: absolute;
   left: var(--x);
   top: var(--y);
-  display: grid;
-  justify-items: center;
-  gap: .08em;
-  width: 30%;
-  color: #fff5de;
-  font-size: clamp(.87rem, 4.2cqi, 1.25rem);
-  font-weight: 800;
-  line-height: 1.22;
-  text-align: center;
-  white-space: nowrap;
+  font-size: clamp(2.65rem, 16cqi, 4.7rem);
   transform: translate(-50%, -50%) rotate(var(--label-angle));
 }
 
-.wheel-label[data-theme="tea"] { color: #4b241c; }
-.wheel-label__icon { font-size: 1.55em; line-height: 1; }
+.gift-box {
+  --box-light: #ffdc80;
+  --box-dark: #bd7734;
+  --ribbon: #a33248;
+  --ribbon-shine: #e56d76;
+  --wrap-pattern: radial-gradient(#fff2bdad 13%, transparent 15%) 0 0 / .145em .145em;
+  position: relative;
+  display: block;
+  width: 1em;
+  height: 1em;
+  filter: drop-shadow(0 .08em .13em #120a0662);
+}
+
+.gift-box[data-wrap="berry"] {
+  --box-light: #ed626f;
+  --box-dark: #8e253a;
+  --ribbon: #e2a554;
+  --ribbon-shine: #ffe0a0;
+  --wrap-pattern: repeating-linear-gradient(140deg, #ff9e9a3d 0 .04em, transparent .04em .14em);
+  width: 1.16em;
+  height: .88em;
+}
+
+.gift-box[data-wrap="pine"] {
+  --box-light: #6ba88a;
+  --box-dark: #195840;
+  --ribbon: #e6b85c;
+  --ribbon-shine: #fff0b4;
+  --wrap-pattern: repeating-linear-gradient(54deg, transparent 0 .12em, #d1dbc457 .12em .135em, transparent .135em .22em);
+  width: .81em;
+  height: 1.13em;
+}
+
+.gift-box__body, .gift-box__lid {
+  position: absolute;
+  background:
+    linear-gradient(90deg, transparent 41%, var(--ribbon) 41% 56%, var(--ribbon-shine) 56% 61%, transparent 61%),
+    var(--wrap-pattern), linear-gradient(143deg, var(--box-light), var(--box-dark));
+  border: 1px solid #ffe9bd5c;
+}
+
+.gift-box__body {
+  inset: 36% 7% 5%;
+  border-radius: .035em .035em .08em .08em;
+  box-shadow: inset -.08em -.07em .09em #44162438;
+}
+
+.gift-box__lid {
+  inset: 27% 2% auto;
+  height: 19%;
+  border-radius: .055em;
+  box-shadow: 0 .035em .055em #351a1b54;
+}
+
+.gift-box__lid::before, .gift-box__lid::after {
+  content: "";
+  position: absolute;
+  bottom: 92%;
+  width: 29%;
+  height: .21em;
+  border: .048em solid var(--ribbon-shine);
+  border-radius: 75% 72% 20% 75%;
+  background: var(--ribbon);
+}
+.gift-box__lid::before { right: 48%; transform: rotate(19deg); }
+.gift-box__lid::after { left: 48%; transform: scaleX(-1) rotate(19deg); }
 
 .prize-glyph { position: relative; display: block; width: 1.25em; height: 1.25em; }
 .prize-glyph::before, .prize-glyph::after { content: ""; position: absolute; }
@@ -280,52 +335,6 @@ h1 span { display: block; color: var(--gold); }
   to { transform: translateX(-50%) rotate(3deg); }
 }
 
-.prize-board { margin-top: clamp(1.6rem, 3vw, 2.75rem); }
-
-.prize-board h2 {
-  margin: 0 0 .8rem;
-  color: var(--gold);
-  font: 700 1.24rem/1.2 var(--display-font);
-  letter-spacing: .18em;
-}
-
-.prize-list {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: .72rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.prize-card {
-  display: flex;
-  align-items: center;
-  gap: .72rem;
-  min-height: 5.2rem;
-  padding: .74rem .95rem;
-  border: 1px solid #f2ce8848;
-  border-radius: .78rem;
-  background: #152f26ed;
-}
-
-.prize-card[data-theme="tea"] { background: #263525ef; }
-.prize-card[data-theme="red"] { background: #40252ceb; }
-
-.prize-icon {
-  display: grid;
-  place-items: center;
-  flex: 0 0 2.7rem;
-  height: 2.7rem;
-  border: 1px solid #e0bd735e;
-  border-radius: .58rem;
-  background: #f0c98516;
-  font-size: 1.45rem;
-}
-
-.prize-name { margin: 0; font-size: 1rem; font-weight: 760; }
-.prize-detail { margin: .22rem 0 0; color: var(--muted); font-size: .875rem; line-height: 1.45; }
-
 .result-dialog {
   width: min(91vw, 25rem);
   padding: 2.4rem 1.5rem 1.8rem;
@@ -367,11 +376,26 @@ h1 span { display: block; color: var(--gold); }
 .result-close-form { position: absolute; top: .45rem; right: .5rem; }
 .result-close { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; color: var(--ivory); background: transparent; font-size: 1.7rem; cursor: pointer; }
 .result-close:hover { background: #fff2; }
+.gift-preview {
+  display: grid;
+  place-items: center;
+  min-height: 6rem;
+  margin-bottom: .75rem;
+  background: radial-gradient(ellipse, #ffd99543, transparent 66%);
+  font-size: 5.2rem;
+}
+.is-opening .gift-box__lid { animation: lift-lid .31s ease-out both; }
+
+@keyframes lift-lid {
+  to { transform: translate(.16em, -.35em) rotate(-19deg); opacity: .7; }
+}
+
 .result-icon { display: grid; justify-content: center; font-size: 3.65rem; line-height: 1.15; }
+.gift-preview[hidden], .result-icon[hidden] { display: none; }
 .result-kicker { margin: .7rem 0 .25rem; color: var(--gold); letter-spacing: .16em; }
 .result-dialog h2 { margin: 0; font: 800 2rem/1.3 var(--display-font); }
-.result-detail { margin: .55rem 0 1.65rem; color: var(--muted); }
-.result-again { width: min(100%, 16rem); }
+.result-detail { margin: .55rem 0 0; color: var(--muted); }
+.result-action { width: min(100%, 16rem); margin-top: 1.55rem; }
 .noscript { color: var(--ivory); }
 
 @media (max-width: 820px) {
@@ -394,13 +418,7 @@ h1 span { display: block; color: var(--gold); }
   .draw-controls { width: min(100%, 24.5rem); margin-top: 0; }
   .draw-controls .spin-button { width: 100%; }
   .draw-status { margin-top: .74rem; }
-  .prize-board { margin-top: 1.35rem; }
-  .prize-list { gap: .43rem; }
-  .prize-card { display: block; padding: .53rem .32rem .63rem; text-align: center; }
-  .prize-icon { width: 2.15rem; height: 2.15rem; margin: 0 auto .4rem; font-size: 1.2rem; }
-  .prize-name { font-size: .91rem; white-space: nowrap; }
-  .prize-detail { font-size: .875rem; }
 }
 
 .motion-off { --spin-duration: 0ms; }
-.motion-off .is-spinning .wheel-pointer, .motion-off .result-dialog[open], .motion-off .confetti { animation: none; }
+.motion-off .is-spinning .wheel-pointer, .motion-off .result-dialog[open], .motion-off .confetti, .motion-off .is-opening .gift-box__lid { animation: none; }
