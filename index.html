@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#0c261e">
   <meta name="description" content="转动圣诞幸运大转盘，拆开写给你的节日来信。">
   <title>圣诞幸运大转盘</title>
-  <link rel="stylesheet" href="styles.css?v=snow-and-bear">
-  <script src="wheel.js?v=snow-and-bear" defer></script>
+  <link rel="stylesheet" href="styles.css?v=talking-bear">
+  <script src="wheel.js?v=talking-bear" defer></script>
 </head>
 <body>
   <div class="winter-air" id="winter-air" aria-hidden="true"></div>
@@ -78,10 +78,13 @@
 
       <div class="usage" data-letter-panel="instructions" hidden>
         <div class="bear-message">
-          <div class="bear" aria-hidden="true">
-            <span class="bear__head"><i></i></span>
-            <span class="bear__muzzle"></span>
-            <span class="bear__scarf"></span>
+          <div class="bear" id="bear" aria-hidden="true">
+            <div class="bear-portrait">
+              <img class="bear-image" src="plush-bear.png" width="313" height="501" alt="">
+              <span class="bear-eye bear-eye--left"></span>
+              <span class="bear-eye bear-eye--right"></span>
+              <span class="bear-mouth" id="bear-mouth"></span>
+            </div>
           </div>
           <p><strong>@男朋友</strong>，说出你想吃的蛋糕或想喝的奶茶。</p>
         </div>

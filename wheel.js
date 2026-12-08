@@ -20,6 +20,8 @@ const resultClose = document.getElementById("result-close");
 const letterPanels = document.querySelectorAll("[data-letter-panel]");
 const rewardCard = document.getElementById("reward-card");
 const letterGlitter = document.getElementById("letter-glitter");
+const bear = document.getElementById("bear");
+const bearMouth = document.getElementById("bear-mouth");
 const bearVoice = document.getElementById("bear-voice");
 const celebration = document.getElementById("celebration");
 const motionToggle = document.getElementById("motion-toggle");
@@ -31,6 +33,8 @@ let spinning = false;
 let letterStage = null;
 let audioContext;
 let soundOutput;
+let bearAnalyser;
+let bearFrame;
 
 function randomIndex(count) {
   // Reject the short tail so every remainder occurs equally often.
@@ -145,6 +149,43 @@ function playBells(notes, { gap = .11, length = .55, delay = 0 } = {}) {
     playTone(note, { length, delay: start, volume: .09 });
     playTone(note * 2.76, { length: length * .58, delay: start, volume: .035 });
   });
+}
+
+function playBearVoice() {
+  enableSound();
+  if (audioContext && !bearAnalyser) {
+    bearAnalyser = audioContext.createAnalyser();
+    bearAnalyser.fftSize = 512;
+    audioContext.createMediaElementSource(bearVoice).connect(bearAnalyser);
+    bearAnalyser.connect(soundOutput);
+    bear.classList.add("audio-driven");
+  }
+  bearVoice.currentTime = 0;
+  bearVoice.play().catch(() => {});
+}
+
+function startBearAnimation() {
+  resultDialog.classList.add("bear-speaking");
+  if (!bearAnalyser || !motionToggle.checked) return;
+
+  cancelAnimationFrame(bearFrame);
+  const samples = new Float32Array(bearAnalyser.fftSize);
+  let opening = 0;
+  function animateMouth() {
+    bearAnalyser.getFloatTimeDomainData(samples);
+    const meanSquare = samples.reduce((sum, sample) => sum + sample * sample, 0) / samples.length;
+    const target = Math.min(1, Math.max(0, Math.sqrt(meanSquare) * 12 - .1));
+    opening += (target - opening) * .48;
+    bearMouth.style.setProperty("--mouth-open", opening.toFixed(2));
+    bearFrame = requestAnimationFrame(animateMouth);
+  }
+  bearFrame = requestAnimationFrame(animateMouth);
+}
+
+function stopBearAnimation() {
+  cancelAnimationFrame(bearFrame);
+  bearMouth.style.removeProperty("--mouth-open");
+  resultDialog.classList.remove("bear-speaking");
 }
 
 function trackWheelClicks() {
@@ -296,10 +337,7 @@ resultAction.addEventListener("click", () => {
     case "sealed": openLetter(); break;
     case "rewards":
       showLetterStage("instructions");
-      if (soundToggle.checked) {
-        bearVoice.currentTime = 0;
-        bearVoice.play().catch(() => {});
-      }
+      if (soundToggle.checked) playBearVoice();
       break;
     case "instructions": showLetterStage("greeting"); break;
     case "greeting":
@@ -319,6 +357,6 @@ resultDialog.addEventListener("close", () => {
 });
 letterGlitter.addEventListener("playing", () => letterGlitter.classList.add("is-playing"));
 letterGlitter.addEventListener("ended", () => letterGlitter.classList.remove("is-playing"));
-bearVoice.addEventListener("playing", () => resultDialog.classList.add("bear-speaking"));
-bearVoice.addEventListener("pause", () => resultDialog.classList.remove("bear-speaking"));
-bearVoice.addEventListener("ended", () => resultDialog.classList.remove("bear-speaking"));
+bearVoice.addEventListener("playing", startBearAnimation);
+bearVoice.addEventListener("pause", stopBearAnimation);
+bearVoice.addEventListener("ended", stopBearAnimation);
