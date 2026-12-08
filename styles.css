@@ -644,6 +644,7 @@ h1 span { display: block; color: var(--gold); }
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: .85rem;
+  padding-top: .65rem;
   margin-bottom: .9rem;
 }
 
@@ -675,17 +676,34 @@ h1 span { display: block; color: var(--gold); }
 .bear-message strong { color: #86263b; }
 
 .bear {
-  width: clamp(4.6rem, 33cqi, 7.25rem);
+  --bear-jump-duration: 1.16s;
+  position: relative;
+  width: clamp(4.9rem, 36cqi, 8rem);
+  padding-bottom: .26rem;
+}
+
+.bear::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 31%;
+  bottom: 0;
+  width: 58%;
+  height: .65rem;
+  background: radial-gradient(ellipse, #020f0ad9 0%, #04140e73 43%, transparent 72%);
+  transform-origin: center;
+}
+
+.bear-figure {
+  position: relative;
+  z-index: 1;
   transform-origin: center bottom;
 }
 
 .bear-portrait {
   position: relative;
-  overflow: hidden;
-  border: 1px solid #dca971a3;
-  border-radius: .95rem;
-  box-shadow: 0 .4rem 1.05rem #080e08a6, 0 0 1rem #e6b36626;
-  transform-origin: center 84%;
+  filter: drop-shadow(0 .15rem .34rem #09170fb0);
+  transform-origin: 60% 96%;
   animation: bear-sway 3.3s ease-in-out infinite alternate;
 }
 
@@ -704,13 +722,13 @@ h1 span { display: block; color: var(--gold); }
   animation: bear-blink 4.6s .7s ease-in-out infinite;
 }
 
-/* Eye and mouth positions follow the pixels of the supplied portrait. */
-.bear-eye--left { --eye-x: 47.2%; --eye-y: 37.1%; --eye-width: 13%; --lid-color: #ac7247; }
-.bear-eye--right { --eye-x: 59.6%; --eye-y: 32.2%; --eye-width: 13.6%; --lid-color: #a66f49; }
+/* Eye and mouth positions follow the pixels of the transparent sprite. */
+.bear-eye--left { --eye-x: 47.3%; --eye-y: 36.6%; --eye-width: 13%; --lid-color: #ac7247; }
+.bear-eye--right { --eye-x: 59.9%; --eye-y: 31.4%; --eye-width: 13.7%; --lid-color: #a66f49; }
 
 .bear-mouth {
-  left: 66%;
-  top: 49.7%;
+  left: 67.3%;
+  top: 49%;
   width: 8.8%;
   height: 3.55%;
   border-radius: 28% 29% 53% 52%;
@@ -720,7 +738,8 @@ h1 span { display: block; color: var(--gold); }
   transform-origin: center 18%;
 }
 
-.usage:not([hidden]) .bear { animation: bear-hop .58s cubic-bezier(.2,.72,.28,1.01) both; }
+.usage:not([hidden]) .bear-figure { animation: bear-hop var(--bear-jump-duration) .12s both; }
+.usage:not([hidden]) .bear::after { animation: bear-shadow var(--bear-jump-duration) .12s both; }
 .bear-speaking .bear-portrait { animation: bear-sway .78s .52s ease-in-out infinite alternate; }
 .bear-speaking .bear:not(.audio-driven) .bear-mouth {
   animation: bear-mouth-fallback .31s .19s ease-in-out infinite alternate;
@@ -730,14 +749,36 @@ h1 span { display: block; color: var(--gold); }
 .usage:not([hidden]) dl div + div { animation-delay: .51s; }
 
 @keyframes bear-hop {
-  0% { opacity: 0; transform: translateY(2rem) scale(.76,.66); }
-  42% { opacity: 1; transform: translateY(-.62rem) rotate(-9deg) scale(1.06,.97); }
-  68% { transform: translateY(.14rem) rotate(5deg) scale(.97,.93); }
-  100% { transform: translateY(0) scale(1); }
+  0% {
+    opacity: 0;
+    transform: translate(-.75rem, 1.9rem) rotate(-9deg) scale(.87, .72);
+    animation-timing-function: cubic-bezier(.12,.56,.26,1);
+  }
+  32% {
+    opacity: 1;
+    transform: translate(.12rem, -2.55rem) rotate(7deg) scale(.99, 1.06);
+    animation-timing-function: cubic-bezier(.58,.03,.87,.44);
+  }
+  59% {
+    transform: translateY(.2rem) rotate(-3deg) scale(1.075, .9);
+    animation-timing-function: ease-out;
+  }
+  77% { transform: translateY(-.9rem) rotate(-3deg) scale(.99, 1.02); }
+  92% { transform: translateY(.08rem) scale(1.018, .975); }
+  100% { transform: none; }
+}
+
+@keyframes bear-shadow {
+  0% { opacity: 0; transform: scaleX(.7); }
+  32% { opacity: .3; transform: scaleX(.68); }
+  59% { opacity: 1; transform: scaleX(1.18); }
+  77% { opacity: .65; transform: scaleX(.87); }
+  92%, 100% { opacity: 1; transform: scaleX(1); }
 }
 
 @keyframes bear-sway {
-  to { transform: translateY(-.18rem) rotate(-2.4deg) scale(1.016); }
+  from { transform: rotate(1.4deg) scale(.995, 1); }
+  to { transform: rotate(-3.2deg) scale(1.028, 1.012); }
 }
 
 @keyframes bear-blink {
@@ -799,6 +840,7 @@ h1 span { display: block; color: var(--gold); }
 .motion-off .is-spinning .wheel-pointer, .motion-off .is-spinning .wheel-light,
 .motion-off .is-spinning .wheel-glow, .motion-off .result-dialog[open], .motion-off .confetti,
 .motion-off .winter-air::before, .motion-off .winter-flake,
-.motion-off .usage:not([hidden]) :is(.bear, .bear-portrait, .bear-eye, .bear-mouth, p, dl div),
+.motion-off .usage:not([hidden]) :is(.bear-figure, .bear-portrait, .bear-eye, .bear-mouth, p, dl div),
+.motion-off .usage:not([hidden]) .bear::after,
 .motion-off .result-dialog [data-letter-panel] { animation: none; }
 .motion-off .winter-flake { display: none; }
