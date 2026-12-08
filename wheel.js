@@ -18,7 +18,9 @@ const resultTitle = document.getElementById("result-title");
 const resultAction = document.getElementById("result-action");
 const resultClose = document.getElementById("result-close");
 const letterPanels = document.querySelectorAll("[data-letter-panel]");
+const rewardCard = document.getElementById("reward-card");
 const letterGlitter = document.getElementById("letter-glitter");
+const bearVoice = document.getElementById("bear-voice");
 const celebration = document.getElementById("celebration");
 const motionToggle = document.getElementById("motion-toggle");
 const soundToggle = document.getElementById("sound-toggle");
@@ -83,6 +85,21 @@ function renderWheelLights() {
     lights.append(light);
   }
   wheelLights.append(lights);
+}
+
+function renderSnow() {
+  const snow = document.getElementById("winter-air");
+  const flakes = document.createDocumentFragment();
+  for (let index = 0; index < 28; index++) {
+    const flake = textElement("span", "winter-flake", "");
+    flake.style.setProperty("--flake-x", `${index * 37 % 100}%`);
+    flake.style.setProperty("--flake-size", `${2 + index * 3 % 5}px`);
+    flake.style.setProperty("--flake-sway", `${index * 29 % 110 - 55}px`);
+    flake.style.setProperty("--fall-time", `${11 + index * 7 % 13}s`);
+    flake.style.setProperty("--fall-delay", `${-index * .83}s`);
+    flakes.append(flake);
+  }
+  snow.append(flakes);
 }
 
 function normalizeAngle(angle) {
@@ -178,7 +195,9 @@ function showLetterStage(stage) {
   resultDialog.dataset.stage = stage;
   resultTitle.textContent = letterStages[stage].title;
   resultAction.textContent = letterStages[stage].action;
-  for (const panel of letterPanels) panel.hidden = panel.dataset.letterPanel !== stage;
+  for (const panel of letterPanels) panel.hidden = !panel.dataset.letterPanel.split(" ").includes(stage);
+  rewardCard.setAttribute("aria-hidden", String(stage !== "rewards"));
+  if (stage !== "instructions") bearVoice.pause();
   if (stage === "greeting") {
     scatterConfetti("snow");
     playBells([523.25, 659.25, 783.99, 1046.5]);
@@ -203,23 +222,30 @@ function finishSpin() {
 
 function openLetter() {
   enableSound();
+  playTone(340, { end: 190, length: .11, volume: .06, type: "triangle" });
+  playBells([783.99, 987.77, 1567.98], { delay: .2, gap: .085 });
+  if (!motionToggle.checked) {
+    showLetterStage("rewards");
+    return;
+  }
+
   resultAction.disabled = true;
   resultClose.disabled = true;
   resultDialog.classList.add("is-opening");
-  playTone(340, { end: 190, length: .11, volume: .06, type: "triangle" });
-  playBells([783.99, 987.77, 1567.98], { delay: .2, gap: .085 });
   scatterConfetti("gold");
-  if (motionToggle.checked) {
-    letterGlitter.currentTime = 0;
-    letterGlitter.play().catch(() => {});
-  }
+  letterGlitter.currentTime = 0;
+  letterGlitter.play().catch(() => {});
 
-  window.setTimeout(() => {
+  function finishOpening() {
+    resultDialog.classList.remove("is-opening");
     resultAction.disabled = false;
     resultClose.disabled = false;
-    resultDialog.classList.remove("is-opening");
     showLetterStage("rewards");
-  }, motionToggle.checked ? 970 : 0);
+  }
+
+  const paperLift = rewardCard.getAnimations().find(animation => animation.animationName === "lift-sheet");
+  if (paperLift) paperLift.finished.then(finishOpening, finishOpening);
+  else finishOpening();
 }
 
 function spin() {
@@ -250,10 +276,12 @@ function spin() {
 
 renderGiftBoxes();
 renderWheelLights();
+renderSnow();
 motionToggle.checked = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 soundToggle.addEventListener("change", () => {
   enableSound();
   if (soundOutput) soundOutput.gain.value = Number(soundToggle.checked);
+  if (!soundToggle.checked) bearVoice.pause();
 });
 document.body.classList.toggle("motion-off", !motionToggle.checked);
 motionToggle.addEventListener("change", () => {
@@ -266,7 +294,13 @@ spinButton.addEventListener("click", () => {
 resultAction.addEventListener("click", () => {
   switch (letterStage) {
     case "sealed": openLetter(); break;
-    case "rewards": showLetterStage("instructions"); break;
+    case "rewards":
+      showLetterStage("instructions");
+      if (soundToggle.checked) {
+        bearVoice.currentTime = 0;
+        bearVoice.play().catch(() => {});
+      }
+      break;
     case "instructions": showLetterStage("greeting"); break;
     case "greeting":
       resultDialog.close();
@@ -278,9 +312,13 @@ resultDialog.addEventListener("cancel", event => {
   if (resultAction.disabled) event.preventDefault();
 });
 resultDialog.addEventListener("close", () => {
+  bearVoice.pause();
   letterGlitter.pause();
   letterGlitter.classList.remove("is-playing");
   if (!spinning) spinButton.focus();
 });
 letterGlitter.addEventListener("playing", () => letterGlitter.classList.add("is-playing"));
 letterGlitter.addEventListener("ended", () => letterGlitter.classList.remove("is-playing"));
+bearVoice.addEventListener("playing", () => resultDialog.classList.add("bear-speaking"));
+bearVoice.addEventListener("pause", () => resultDialog.classList.remove("bear-speaking"));
+bearVoice.addEventListener("ended", () => resultDialog.classList.remove("bear-speaking"));

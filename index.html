@@ -6,10 +6,11 @@
   <meta name="theme-color" content="#0c261e">
   <meta name="description" content="转动圣诞幸运大转盘，拆开写给你的节日来信。">
   <title>圣诞幸运大转盘</title>
-  <link rel="stylesheet" href="styles.css?v=golden-letter">
-  <script src="wheel.js?v=golden-letter" defer></script>
+  <link rel="stylesheet" href="styles.css?v=snow-and-bear">
+  <script src="wheel.js?v=snow-and-bear" defer></script>
 </head>
 <body>
+  <div class="winter-air" id="winter-air" aria-hidden="true"></div>
   <main class="page">
     <section class="stage" aria-labelledby="page-title">
       <div class="intro">
@@ -33,7 +34,7 @@
         <button class="spin-button" type="button" id="spin-button">开始转盘</button>
         <p class="draw-status" id="draw-status" role="status" aria-live="polite"></p>
         <div class="draw-options">
-          <label class="motion-toggle"><input type="checkbox" id="motion-toggle" checked> 转盘动效</label>
+          <label class="motion-toggle"><input type="checkbox" id="motion-toggle" checked> 画面动效</label>
           <label class="motion-toggle"><input type="checkbox" id="sound-toggle" checked> 音效</label>
         </div>
       </div>
@@ -45,37 +46,45 @@
   <dialog class="result-dialog" id="result-dialog" aria-labelledby="result-title">
     <!-- Golden glitters by Mixkit, adapted under the Mixkit Stock Video Free License. -->
     <video class="letter-glitter" id="letter-glitter" src="letter-glitter.mp4" preload="auto" muted playsinline aria-hidden="true"></video>
+    <audio id="bear-voice" src="bear-voice.mp3" preload="auto"></audio>
     <div class="celebration" id="celebration" aria-hidden="true"></div>
     <form method="dialog" class="result-close-form">
       <button type="submit" class="result-close" id="result-close" aria-label="关闭来信">×</button>
     </form>
     <div class="letter-content" aria-live="polite">
-      <div class="envelope-wrap" data-letter-panel="sealed" aria-hidden="true">
-        <span class="envelope-spark envelope-spark--left">✧</span>
-        <span class="envelope-spark envelope-spark--right">✦</span>
+      <h2 id="result-title">一封节日来信</h2>
+
+      <div class="envelope-wrap" data-letter-panel="sealed rewards">
         <div class="envelope">
-          <span class="envelope__paper">❄</span>
-          <span class="envelope__front"><i>✧</i><i>✧</i></span>
-          <span class="envelope__flap"></span>
-          <span class="envelope__seal">❄</span>
+          <span class="envelope__back" aria-hidden="true"></span>
+          <ul class="envelope__paper reward-card" id="reward-card" aria-label="信中奖励" aria-hidden="true">
+            <li>
+              <span class="prize-glyph" data-theme="cake" aria-hidden="true"></span>
+              <span><strong>2 个</strong>小蛋糕</span>
+            </li>
+            <li>
+              <span class="prize-glyph" data-theme="tea" aria-hidden="true"></span>
+              <span><strong>12 杯</strong>奶茶</span>
+            </li>
+          </ul>
+          <span class="envelope__front" aria-hidden="true"><i>✧</i><i>✧</i></span>
+          <span class="envelope__hinge" aria-hidden="true">
+            <span class="envelope__flap"></span>
+            <span class="envelope__lining"></span>
+          </span>
+          <span class="envelope__seal" aria-hidden="true">❄</span>
         </div>
       </div>
 
-      <h2 id="result-title">一封节日来信</h2>
-
-      <ul class="reward-card" data-letter-panel="rewards" hidden aria-label="信中奖励">
-        <li>
-          <span class="prize-glyph" data-theme="cake" aria-hidden="true"></span>
-          <span><strong>2 个</strong>小蛋糕</span>
-        </li>
-        <li>
-          <span class="prize-glyph" data-theme="tea" aria-hidden="true"></span>
-          <span><strong>12 杯</strong>奶茶</span>
-        </li>
-      </ul>
-
       <div class="usage" data-letter-panel="instructions" hidden>
-        <p><strong>@男朋友</strong>，说出你想吃的蛋糕或想喝的奶茶。</p>
+        <div class="bear-message">
+          <div class="bear" aria-hidden="true">
+            <span class="bear__head"><i></i></span>
+            <span class="bear__muzzle"></span>
+            <span class="bear__scarf"></span>
+          </div>
+          <p><strong>@男朋友</strong>，说出你想吃的蛋糕或想喝的奶茶。</p>
+        </div>
         <dl>
           <div><dt>定制</dt><dd>把想要的蛋糕或奶茶链接发给他。</dd></div>
           <div><dt>随机掉落</dt><dd>让他自己选，等一份惊喜。</dd></div>
