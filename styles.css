@@ -841,6 +841,71 @@ h1 span { display: block; color: var(--gold); }
   animation: cat-arrive .86s both;
 }
 
+[data-stage="cat"] .cat-stage { width: min(100%, 15rem); }
+[data-stage="cat-rest"] .cat-stage img {
+  animation: none;
+}
+
+.cat-invite {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: .25rem auto .2rem;
+  padding: .63rem .95rem;
+  border: 1px solid #efc58f;
+  border-radius: 1rem;
+  color: #552a1e;
+  background: #fff1d6;
+  font-size: 1rem;
+  font-weight: 700;
+  animation: letter-reveal .4s .18s ease-out both;
+}
+
+.cat-invite::before {
+  content: "";
+  position: absolute;
+  top: -.36rem;
+  left: 52%;
+  width: .65rem;
+  aspect-ratio: 1;
+  transform: rotate(45deg);
+  border-top: 1px solid #efc58f;
+  border-left: 1px solid #efc58f;
+  background: inherit;
+}
+
+[data-stage="cat"] :is(.result-action, #skip-movie) {
+  display: inline-grid;
+  place-items: center;
+  width: calc(50% - .4rem);
+  min-width: 0;
+  min-height: 3.15rem;
+  margin: 1rem 0 0;
+  vertical-align: middle;
+}
+
+[data-stage="cat"] #skip-movie { margin-inline-start: .35rem; }
+
+.result-dialog[data-stage="movie"] { width: min(94vw, 48rem); }
+.result-dialog[data-stage="movie"] h2 {
+  margin-inline: .8rem;
+  font-size: clamp(1.2rem, 4.8vw, 1.75rem);
+}
+
+.mv-panel { margin-top: 1.1rem; }
+.mv-panel video {
+  display: block;
+  width: 100%;
+  max-height: 58svh;
+  aspect-ratio: 16 / 9;
+  background: #060907;
+  border: 1px solid #d5a56185;
+  border-radius: .65rem;
+}
+
+.mv-status { margin: .55rem 0 0; color: var(--muted); font-size: .92rem; }
+.mv-status:empty { display: none; }
+
 @keyframes cat-arrive {
   0% { opacity: 0; transform: translateY(2.8rem) rotate(-12deg) scale(.52, .42); }
   34% { opacity: 1; transform: translateY(-.95rem) rotate(5deg) scale(1.03, 1.06); }
@@ -898,6 +963,6 @@ h1 span { display: block; color: var(--gold); }
 .motion-off .winter-air::before, .motion-off .winter-flake,
 .motion-off .usage:not([hidden]) :is(.bear-figure, .bear-portrait, .bear-eye, .bear-mouth, p, dl div),
 .motion-off .usage:not([hidden]) .bear::after,
-.motion-off .cat-stage img,
+.motion-off .cat-stage img, .motion-off .cat-invite,
 .motion-off .result-dialog [data-letter-panel] { animation: none; }
 .motion-off .winter-flake { display: none; }

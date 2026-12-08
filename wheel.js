@@ -6,7 +6,9 @@ const letterStages = {
   rewards: { title: "信里的节日奖励", action: "使用方式" },
   instructions: { title: "使用方式", action: "收下祝福" },
   greeting: { title: "双旦快乐", action: "再转一次" },
-  cat: { title: "橘猫来啦", action: "返回" },
+  cat: { title: "橘猫来啦", action: "看" },
+  "cat-rest": { title: "橘猫来啦", action: "返回" },
+  movie: { title: "《何须问》白蛇浮生定情曲 MV", action: "返回橘猫" },
 };
 
 const wheel = document.getElementById("wheel-face");
@@ -19,6 +21,9 @@ const resultTitle = document.getElementById("result-title");
 const resultAction = document.getElementById("result-action");
 const resultClose = document.getElementById("result-close");
 const summonCat = document.getElementById("summon-cat");
+const skipMovie = document.getElementById("skip-movie");
+const catMovie = document.getElementById("cat-movie");
+const movieStatus = document.getElementById("mv-status");
 const letterPanels = document.querySelectorAll("[data-letter-panel]");
 const rewardCard = document.getElementById("reward-card");
 const letterGlitter = document.getElementById("letter-glitter");
@@ -242,6 +247,7 @@ function showLetterStage(stage) {
   for (const panel of letterPanels) panel.hidden = !panel.dataset.letterPanel.split(" ").includes(stage);
   rewardCard.setAttribute("aria-hidden", String(stage !== "rewards"));
   if (stage !== "instructions") bearVoice.pause();
+  if (stage !== "movie") catMovie.pause();
   if (resultDialog.open) resultAction.focus();
 }
 
@@ -338,6 +344,7 @@ summonCat.addEventListener("click", () => {
   playBells([783.99, 1046.5, 1318.51], { gap: .085, length: .42 });
   scatterConfetti("gold");
 });
+skipMovie.addEventListener("click", () => showLetterStage("cat-rest"));
 resultAction.addEventListener("click", () => {
   switch (letterStage) {
     case "sealed": openLetter(); break;
@@ -355,6 +362,19 @@ resultAction.addEventListener("click", () => {
       spin();
       break;
     case "cat":
+      showLetterStage("movie");
+      movieStatus.textContent = "";
+      catMovie.currentTime = 0;
+      catMovie.play().catch(error => {
+        if (letterStage === "movie" && error.name === "NotAllowedError") {
+          movieStatus.textContent = "点播放器里的播放键继续。";
+        }
+      });
+      break;
+    case "movie":
+      showLetterStage("cat-rest");
+      break;
+    case "cat-rest":
       showLetterStage(catReturnStage);
       summonCat.focus();
       break;
@@ -365,6 +385,7 @@ resultDialog.addEventListener("cancel", event => {
 });
 resultDialog.addEventListener("close", () => {
   bearVoice.pause();
+  catMovie.pause();
   letterGlitter.pause();
   letterGlitter.classList.remove("is-playing");
   if (!spinning) spinButton.focus();
@@ -374,3 +395,5 @@ letterGlitter.addEventListener("ended", () => letterGlitter.classList.remove("is
 bearVoice.addEventListener("playing", startBearAnimation);
 bearVoice.addEventListener("pause", stopBearAnimation);
 bearVoice.addEventListener("ended", stopBearAnimation);
+catMovie.addEventListener("playing", () => { movieStatus.textContent = ""; });
+catMovie.addEventListener("error", () => { movieStatus.textContent = "视频暂时无法播放，刷新网页后可以重试。"; });
