@@ -1,30 +1,34 @@
 "use strict";
 
-const prizes = [
-  { name: "暖冬羽绒", detail: "羽绒服一件", theme: "coat", boxName: "金铃礼盒", wrap: "gold" },
-  { name: "甜蜜年票", detail: "一年奶茶，每月 2 杯", theme: "tea", boxName: "红绒礼盒", wrap: "berry" },
-  { name: "红运 188", detail: "188 元红包", theme: "red", boxName: "松绿礼盒", wrap: "pine" },
-];
+const wraps = ["gold", "berry", "pine"];
+const letterStages = {
+  sealed: { title: "一封节日来信", action: "拆信" },
+  rewards: { title: "信里的节日奖励", action: "使用方式" },
+  instructions: { title: "使用方式", action: "收下祝福" },
+  greeting: { title: "双旦快乐", action: "再转一次" },
+};
 
 const wheel = document.getElementById("wheel-face");
 const wheelStage = document.getElementById("wheel-stage");
+const wheelLights = document.getElementById("wheel-lights");
 const spinButton = document.getElementById("spin-button");
 const drawStatus = document.getElementById("draw-status");
 const resultDialog = document.getElementById("result-dialog");
-const giftPreview = document.getElementById("gift-preview");
-const resultIcon = document.getElementById("result-icon");
-const resultKicker = document.getElementById("result-kicker");
 const resultTitle = document.getElementById("result-title");
-const resultDetail = document.getElementById("result-detail");
 const resultAction = document.getElementById("result-action");
 const resultClose = document.getElementById("result-close");
+const letterPanels = document.querySelectorAll("[data-letter-panel]");
+const letterGlitter = document.getElementById("letter-glitter");
 const celebration = document.getElementById("celebration");
 const motionToggle = document.getElementById("motion-toggle");
-const sectorAngle = 360 / prizes.length;
+const soundToggle = document.getElementById("sound-toggle");
+const sectorAngle = 360 / wraps.length;
 
 let rotation = 0;
 let spinning = false;
-let wrappedPrize = null;
+let letterStage = null;
+let audioContext;
+let soundOutput;
 
 function randomIndex(count) {
   // Reject the short tail so every remainder occurs equally often.
@@ -46,13 +50,6 @@ function textElement(tag, className, text) {
   return element;
 }
 
-function prizeGlyph(theme) {
-  const glyph = textElement("span", "prize-glyph", "");
-  glyph.dataset.theme = theme;
-  glyph.setAttribute("aria-hidden", "true");
-  return glyph;
-}
-
 function giftBox(wrap) {
   const box = textElement("span", "gift-box", "");
   box.dataset.wrap = wrap;
@@ -61,7 +58,7 @@ function giftBox(wrap) {
 }
 
 function renderGiftBoxes() {
-  prizes.forEach((prize, index) => {
+  wraps.forEach((wrap, index) => {
     const angle = index * sectorAngle;
     const radians = angle * Math.PI / 180;
     const labelAngle = angle > 90 && angle < 270 ? angle - 180 : angle;
@@ -69,121 +66,221 @@ function renderGiftBoxes() {
     label.style.setProperty("--x", `${50 + 29 * Math.sin(radians)}%`);
     label.style.setProperty("--y", `${50 - 29 * Math.cos(radians)}%`);
     label.style.setProperty("--label-angle", `${labelAngle}deg`);
-    label.append(giftBox(prize.wrap));
+    label.append(giftBox(wrap));
     wheel.append(label);
   });
+}
+
+function renderWheelLights() {
+  const lights = document.createDocumentFragment();
+  const count = 36;
+  for (let index = 0; index < count; index++) {
+    const angle = index * 2 * Math.PI / count;
+    const light = textElement("span", "wheel-light", "");
+    light.style.setProperty("--x", `${50 + 46.3 * Math.sin(angle)}%`);
+    light.style.setProperty("--y", `${50 - 46.3 * Math.cos(angle)}%`);
+    light.style.setProperty("--phase", `${-index * 22}ms`);
+    lights.append(light);
+  }
+  wheelLights.append(lights);
 }
 
 function normalizeAngle(angle) {
   return ((angle % 360) + 360) % 360;
 }
 
-function scatterConfetti() {
-  const particles = document.createDocumentFragment();
+function enableSound() {
+  const AudioEngine = window.AudioContext || window.webkitAudioContext;
+  if (!soundToggle.checked || !AudioEngine) return;
 
-  for (let index = 0; index < 18; index++) {
-    const particle = textElement("span", "confetti", "");
-    const angle = index * (2 * Math.PI / 18);
-    const distance = 65 + (index % 4) * 29;
+  if (!audioContext) {
+    audioContext = new AudioEngine();
+    soundOutput = audioContext.createGain();
+    soundOutput.connect(audioContext.destination);
+  }
+  if (audioContext.state === "suspended") audioContext.resume().catch(() => {});
+}
+
+function playTone(frequency, { length, delay = 0, volume, type = "sine", end = frequency }) {
+  if (!soundToggle.checked || !audioContext || audioContext.state === "closed") return;
+
+  const at = audioContext.currentTime + delay;
+  const oscillator = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(frequency, at);
+  oscillator.frequency.exponentialRampToValueAtTime(end, at + length);
+  gain.gain.setValueAtTime(.001, at);
+  gain.gain.exponentialRampToValueAtTime(volume, at + .006);
+  gain.gain.exponentialRampToValueAtTime(.001, at + length);
+  oscillator.connect(gain).connect(soundOutput);
+  oscillator.onended = () => {
+    oscillator.disconnect();
+    gain.disconnect();
+  };
+  oscillator.start(at);
+  oscillator.stop(at + length);
+}
+
+function playBells(notes, { gap = .11, length = .55, delay = 0 } = {}) {
+  notes.forEach((note, index) => {
+    const start = delay + index * gap;
+    playTone(note, { length, delay: start, volume: .09 });
+    playTone(note * 2.76, { length: length * .58, delay: start, volume: .035 });
+  });
+}
+
+function trackWheelClicks() {
+  let lastDetent = 0;
+  let lastClick = -Infinity;
+  function tick(now) {
+    if (!spinning) return;
+
+    if (soundToggle.checked && now - lastClick >= 37) {
+      const transform = new DOMMatrixReadOnly(getComputedStyle(wheel).transform);
+      const angle = normalizeAngle(Math.atan2(transform.b, transform.a) * 180 / Math.PI);
+      const detent = Math.floor(angle / 24);
+      if (detent !== lastDetent) {
+        lastDetent = detent;
+        lastClick = now;
+        playTone(640, { end: 270, length: .036, volume: .067, type: "triangle" });
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+function scatterConfetti(style) {
+  if (!motionToggle.checked) return;
+
+  const particles = document.createDocumentFragment();
+  const count = style === "snow" ? 30 : 22;
+  celebration.dataset.effect = style;
+
+  for (let index = 0; index < count; index++) {
+    const symbol = style === "snow" && index % 4 === 0 ? "❄" : "✦";
+    const particle = textElement("span", "confetti", symbol);
+    const angle = index * (2 * Math.PI / count);
+    const distance = 58 + (index % 6) * 23;
     particle.style.setProperty("--dx", `${Math.cos(angle) * distance}px`);
     particle.style.setProperty("--dy", `${Math.sin(angle) * distance - 22}px`);
     particle.style.setProperty("--turn", `${90 + index * 31}deg`);
-    particle.style.setProperty("--delay", `${(index % 3) * 28}ms`);
+    particle.style.setProperty("--delay", `${(index % 5) * 38}ms`);
     particles.append(particle);
   }
 
   celebration.replaceChildren(particles);
 }
 
-function finishSpin(prize) {
+function showLetterStage(stage) {
+  letterStage = stage;
+  resultDialog.dataset.stage = stage;
+  resultTitle.textContent = letterStages[stage].title;
+  resultAction.textContent = letterStages[stage].action;
+  for (const panel of letterPanels) panel.hidden = panel.dataset.letterPanel !== stage;
+  if (stage === "greeting") {
+    scatterConfetti("snow");
+    playBells([523.25, 659.25, 783.99, 1046.5]);
+  }
+  if (resultDialog.open) resultAction.focus();
+}
+
+function finishSpin() {
   spinning = false;
-  wrappedPrize = prize;
   wheelStage.classList.remove("is-spinning");
   spinButton.disabled = false;
   motionToggle.disabled = false;
-  spinButton.textContent = "拆开礼盒";
-  drawStatus.textContent = `已转到${prize.boxName}`;
+  spinButton.textContent = "查看来信";
+  drawStatus.textContent = "你的信已送达";
 
   celebration.replaceChildren();
-  giftPreview.replaceChildren(giftBox(prize.wrap));
-  giftPreview.hidden = false;
-  resultIcon.replaceChildren();
-  resultIcon.hidden = true;
-  resultKicker.hidden = true;
-  resultTitle.textContent = prize.boxName;
-  resultDetail.textContent = "";
-  resultDetail.hidden = true;
-  resultAction.textContent = "拆开礼盒";
+  showLetterStage("sealed");
   resultDialog.showModal();
+  scatterConfetti("gold");
+  playBells([659.25, 880, 1318.51]);
 }
 
-function openGift() {
-  const prize = wrappedPrize;
+function openLetter() {
+  enableSound();
   resultAction.disabled = true;
   resultClose.disabled = true;
   resultDialog.classList.add("is-opening");
+  playTone(340, { end: 190, length: .11, volume: .06, type: "triangle" });
+  playBells([783.99, 987.77, 1567.98], { delay: .2, gap: .085 });
+  scatterConfetti("gold");
+  if (motionToggle.checked) {
+    letterGlitter.currentTime = 0;
+    letterGlitter.play().catch(() => {});
+  }
 
   window.setTimeout(() => {
-    wrappedPrize = null;
-    giftPreview.hidden = true;
-    resultIcon.replaceChildren(prizeGlyph(prize.theme));
-    resultIcon.hidden = false;
-    resultKicker.hidden = false;
-    resultTitle.textContent = prize.name;
-    resultDetail.textContent = prize.detail;
-    resultDetail.hidden = false;
-    resultAction.textContent = "再转一次";
     resultAction.disabled = false;
     resultClose.disabled = false;
     resultDialog.classList.remove("is-opening");
-    spinButton.textContent = "再转一次";
-    drawStatus.textContent = "每项中奖概率 1/3";
-    scatterConfetti();
-    resultAction.focus();
-  }, motionToggle.checked ? 310 : 0);
+    showLetterStage("rewards");
+  }, motionToggle.checked ? 970 : 0);
 }
 
 function spin() {
   if (spinning) return;
+  enableSound();
 
-  const winner = randomIndex(prizes.length);
+  const sector = randomIndex(wraps.length);
   const offsetWithinSector = randomIndex(55) - 27;
-  const destination = normalizeAngle(-winner * sectorAngle + offsetWithinSector);
+  const destination = normalizeAngle(-sector * sectorAngle + offsetWithinSector);
   rotation += 360 * 5 + normalizeAngle(destination - normalizeAngle(rotation));
 
   spinning = true;
+  letterStage = null;
   wheelStage.classList.add("is-spinning");
   spinButton.disabled = true;
   motionToggle.disabled = true;
   spinButton.textContent = "转盘转动中…";
-  drawStatus.textContent = "正在抽奖";
+  drawStatus.textContent = "转盘转动中";
   wheel.style.transform = `rotate(${rotation}deg)`;
 
   const duration = motionToggle.checked ? 3650 : 0;
-  window.setTimeout(() => finishSpin(prizes[winner]), duration);
+  if (duration) {
+    playTone(450, { end: 310, length: .07, volume: .07, type: "triangle" });
+    trackWheelClicks();
+  }
+  window.setTimeout(finishSpin, duration);
 }
 
 renderGiftBoxes();
+renderWheelLights();
 motionToggle.checked = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+soundToggle.addEventListener("change", () => {
+  enableSound();
+  if (soundOutput) soundOutput.gain.value = Number(soundToggle.checked);
+});
 document.body.classList.toggle("motion-off", !motionToggle.checked);
 motionToggle.addEventListener("change", () => {
   document.body.classList.toggle("motion-off", !motionToggle.checked);
 });
 spinButton.addEventListener("click", () => {
-  if (wrappedPrize) resultDialog.showModal();
+  if (letterStage) resultDialog.showModal();
   else spin();
 });
 resultAction.addEventListener("click", () => {
-  if (wrappedPrize) {
-    openGift();
-    return;
+  switch (letterStage) {
+    case "sealed": openLetter(); break;
+    case "rewards": showLetterStage("instructions"); break;
+    case "instructions": showLetterStage("greeting"); break;
+    case "greeting":
+      resultDialog.close();
+      spin();
+      break;
   }
-  resultDialog.close();
-  spin();
 });
 resultDialog.addEventListener("cancel", event => {
   if (resultAction.disabled) event.preventDefault();
 });
 resultDialog.addEventListener("close", () => {
+  letterGlitter.pause();
+  letterGlitter.classList.remove("is-playing");
   if (!spinning) spinButton.focus();
 });
+letterGlitter.addEventListener("playing", () => letterGlitter.classList.add("is-playing"));
+letterGlitter.addEventListener("ended", () => letterGlitter.classList.remove("is-playing"));
