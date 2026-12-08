@@ -6,6 +6,7 @@ const letterStages = {
   rewards: { title: "信里的节日奖励", action: "使用方式" },
   instructions: { title: "使用方式", action: "收下祝福" },
   greeting: { title: "双旦快乐", action: "再转一次" },
+  cat: { title: "橘猫来啦", action: "返回" },
 };
 
 const wheel = document.getElementById("wheel-face");
@@ -17,6 +18,7 @@ const resultDialog = document.getElementById("result-dialog");
 const resultTitle = document.getElementById("result-title");
 const resultAction = document.getElementById("result-action");
 const resultClose = document.getElementById("result-close");
+const summonCat = document.getElementById("summon-cat");
 const letterPanels = document.querySelectorAll("[data-letter-panel]");
 const rewardCard = document.getElementById("reward-card");
 const letterGlitter = document.getElementById("letter-glitter");
@@ -31,6 +33,7 @@ const sectorAngle = 360 / wraps.length;
 let rotation = 0;
 let spinning = false;
 let letterStage = null;
+let catReturnStage = null;
 let audioContext;
 let soundOutput;
 let bearAnalyser;
@@ -239,10 +242,6 @@ function showLetterStage(stage) {
   for (const panel of letterPanels) panel.hidden = !panel.dataset.letterPanel.split(" ").includes(stage);
   rewardCard.setAttribute("aria-hidden", String(stage !== "rewards"));
   if (stage !== "instructions") bearVoice.pause();
-  if (stage === "greeting") {
-    scatterConfetti("snow");
-    playBells([523.25, 659.25, 783.99, 1046.5]);
-  }
   if (resultDialog.open) resultAction.focus();
 }
 
@@ -332,6 +331,13 @@ spinButton.addEventListener("click", () => {
   if (letterStage) resultDialog.showModal();
   else spin();
 });
+summonCat.addEventListener("click", () => {
+  catReturnStage = letterStage;
+  showLetterStage("cat");
+  enableSound();
+  playBells([783.99, 1046.5, 1318.51], { gap: .085, length: .42 });
+  scatterConfetti("gold");
+});
 resultAction.addEventListener("click", () => {
   switch (letterStage) {
     case "sealed": openLetter(); break;
@@ -339,10 +345,18 @@ resultAction.addEventListener("click", () => {
       showLetterStage("instructions");
       if (soundToggle.checked) playBearVoice();
       break;
-    case "instructions": showLetterStage("greeting"); break;
+    case "instructions":
+      showLetterStage("greeting");
+      scatterConfetti("snow");
+      playBells([523.25, 659.25, 783.99, 1046.5]);
+      break;
     case "greeting":
       resultDialog.close();
       spin();
+      break;
+    case "cat":
+      showLetterStage(catReturnStage);
+      summonCat.focus();
       break;
   }
 });

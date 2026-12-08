@@ -811,6 +811,62 @@ h1 span { display: block; color: var(--gold); }
 
 .result-dialog h2 { margin: 0; font: 800 2rem/1.3 var(--display-font); }
 .result-action { width: min(100%, 16rem); margin-top: 1.55rem; }
+
+.cat-stage {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 18rem);
+  margin: .4rem auto 0;
+  background: radial-gradient(ellipse at 52% 58%, #edab493c, transparent 69%);
+}
+
+.cat-stage::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: 18%;
+  bottom: 4%;
+  width: 48%;
+  height: 12%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #04160dc9, transparent 70%);
+}
+
+.cat-stage img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform-origin: 57% 92%;
+  filter: drop-shadow(0 .35rem .75rem #100d07a8);
+  animation: cat-arrive .86s both;
+}
+
+@keyframes cat-arrive {
+  0% { opacity: 0; transform: translateY(2.8rem) rotate(-12deg) scale(.52, .42); }
+  34% { opacity: 1; transform: translateY(-.95rem) rotate(5deg) scale(1.03, 1.06); }
+  61% { transform: translateY(.26rem) rotate(-3deg) scale(1.06, .91); }
+  79% { transform: translateY(-.34rem) rotate(1deg) scale(.99, 1.025); }
+  100% { transform: none; }
+}
+
+.result-secondary {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: min(100%, 16rem);
+  min-height: 2.8rem;
+  margin: .95rem auto 0;
+  border: 1px solid #c89a587a;
+  border-radius: .65rem;
+  background: #ffd19213;
+  color: #fff1cc;
+  font-weight: 750;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.result-secondary:hover { background: #ffd19227; }
+
 .noscript { color: var(--ivory); }
 
 @media (max-width: 820px) {
@@ -842,5 +898,6 @@ h1 span { display: block; color: var(--gold); }
 .motion-off .winter-air::before, .motion-off .winter-flake,
 .motion-off .usage:not([hidden]) :is(.bear-figure, .bear-portrait, .bear-eye, .bear-mouth, p, dl div),
 .motion-off .usage:not([hidden]) .bear::after,
+.motion-off .cat-stage img,
 .motion-off .result-dialog [data-letter-panel] { animation: none; }
 .motion-off .winter-flake { display: none; }

@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#0c261e">
   <meta name="description" content="转动圣诞幸运大转盘，拆开写给你的节日来信。">
   <title>圣诞幸运大转盘</title>
-  <link rel="stylesheet" href="styles.css?v=plush-cutout">
-  <script src="wheel.js?v=plush-cutout" defer></script>
+  <link rel="stylesheet" href="styles.css?v=orange-cat">
+  <script src="wheel.js?v=orange-cat" defer></script>
 </head>
 <body>
   <div class="winter-air" id="winter-air" aria-hidden="true"></div>
@@ -97,8 +97,12 @@
       </div>
 
       <div class="greeting-stars" data-letter-panel="greeting" aria-hidden="true" hidden>✦ ❄ ✦</div>
+      <figure class="cat-stage" data-letter-panel="cat" hidden>
+        <img src="orange-cat.webp" width="512" height="518" alt="戴着橘子帽、背着小橘子的虎斑猫">
+      </figure>
     </div>
     <button class="spin-button result-action" type="button" id="result-action" autofocus>拆信</button>
+    <button class="result-secondary" type="button" id="summon-cat" data-letter-panel="rewards greeting" hidden>召唤橘猫</button>
   </dialog>
 </body>
 </html>
