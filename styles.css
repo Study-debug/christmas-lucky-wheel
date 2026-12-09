@@ -1,6 +1,6 @@
 :root {
   color-scheme: dark;
-  --fir: #0c261e;
+  --night: #08070a;
   --ivory: #fff5de;
   --gold: #f2ce88;
   --muted: #cbdbcd;
@@ -9,7 +9,7 @@
   --body-font: system-ui, "Noto Sans SC", "Microsoft YaHei", sans-serif;
   font-family: var(--body-font);
   color: var(--ivory);
-  background: var(--fir);
+  background: var(--night);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -21,52 +21,17 @@ body {
   margin: 0;
   overflow-x: clip;
   background:
-    radial-gradient(ellipse at 70% 35%, #2a66514f, transparent 58%),
-    linear-gradient(135deg, #071d155c, #081b13a6),
-    url("winter.webp") center top / cover no-repeat,
-    #102c23;
+    radial-gradient(ellipse at 73% 42%, #41203a 0%, #241327 24%, transparent 59%),
+    radial-gradient(ellipse at 16% 92%, #261323 0%, transparent 53%),
+    var(--night);
 }
 
-.winter-air {
+.stardust {
   position: fixed;
   inset: 0;
-  overflow: hidden;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
-}
-
-.winter-air::before {
-  content: "";
-  position: absolute;
-  inset: -12%;
-  background:
-    radial-gradient(ellipse at 12% 34%, #f8b55f53 0%, transparent 24%),
-    radial-gradient(ellipse at 85% 21%, #ffbd6249 0%, transparent 24%),
-    radial-gradient(ellipse at 76% 83%, #5cb79546 0%, transparent 31%);
-  animation: lamplight 8s ease-in-out infinite alternate;
-}
-
-.winter-flake {
-  position: absolute;
-  top: -1rem;
-  left: var(--flake-x);
-  width: var(--flake-size);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: #f7fff8;
-  box-shadow: 0 0 .5rem #ddffe8b0;
-  animation: falling-snow var(--fall-time) linear var(--fall-delay) infinite;
-}
-
-@keyframes falling-snow {
-  0% { opacity: 0; transform: translate(0, 0); }
-  13% { opacity: .65; }
-  80% { opacity: .42; }
-  100% { opacity: 0; transform: translate(var(--flake-sway), calc(100dvh + 2rem)); }
-}
-
-@keyframes lamplight {
-  from { opacity: .42; transform: translate(-2%, 0); }
-  to { opacity: .95; transform: translate(2%, -2%) scale(1.05); }
 }
 
 button { font: inherit; }
@@ -90,7 +55,7 @@ button:focus-visible {
   overflow: hidden;
   border: 0;
   color: #fff2fa;
-  background: #08070a;
+  background: var(--night);
   transition: opacity .4s ease-out;
 }
 
@@ -255,7 +220,7 @@ h1 span { display: block; color: var(--gold); }
   z-index: -1;
   inset: -11%;
   border-radius: 50%;
-  background: radial-gradient(circle, #e7ce7039, #78bd8833 38%, transparent 69%);
+  background: radial-gradient(circle, #f9b9dc35, #d17aab32 40%, transparent 72%);
   pointer-events: none;
 }
 
@@ -301,7 +266,7 @@ h1 span { display: block; color: var(--gold); }
 }
 
 @keyframes wheel-glow {
-  to { transform: scale(1.11); background-color: #f8d28f13; }
+  to { transform: scale(1.11); background-color: #f8b1d50d; }
 }
 
 .wheel-face {
@@ -1015,7 +980,12 @@ h1 span { display: block; color: var(--gold); }
 .noscript { color: var(--ivory); }
 
 @media (max-width: 820px) {
-  body { background-position: top, top, 65% top; }
+  body {
+    background:
+      radial-gradient(ellipse at 52% 34%, #43213d 0%, #221326 29%, transparent 59%),
+      radial-gradient(ellipse at 43% 92%, #271427 0%, transparent 54%),
+      var(--night);
+  }
   .page { max-width: 35rem; padding-top: max(1.35rem, env(safe-area-inset-top)); }
   .stage {
     grid-template-columns: minmax(0, 1fr);
@@ -1040,9 +1010,7 @@ h1 span { display: block; color: var(--gold); }
 .motion-off { --spin-duration: 0ms; }
 .motion-off .is-spinning .wheel-pointer, .motion-off .is-spinning .wheel-light,
 .motion-off .is-spinning .wheel-glow, .motion-off .result-dialog[open], .motion-off .confetti,
-.motion-off .winter-air::before, .motion-off .winter-flake,
 .motion-off .usage:not([hidden]) :is(.bear-figure, .bear-portrait, .bear-eye, .bear-mouth, p, dl div),
 .motion-off .usage:not([hidden]) .bear::after,
 .motion-off .cat-stage img, .motion-off .cat-invite,
 .motion-off .result-dialog [data-letter-panel] { animation: none; }
-.motion-off .winter-flake { display: none; }

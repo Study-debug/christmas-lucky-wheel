@@ -99,21 +99,6 @@ function renderWheelLights() {
   wheelLights.append(lights);
 }
 
-function renderSnow() {
-  const snow = document.getElementById("winter-air");
-  const flakes = document.createDocumentFragment();
-  for (let index = 0; index < 28; index++) {
-    const flake = textElement("span", "winter-flake", "");
-    flake.style.setProperty("--flake-x", `${index * 37 % 100}%`);
-    flake.style.setProperty("--flake-size", `${2 + index * 3 % 5}px`);
-    flake.style.setProperty("--flake-sway", `${index * 29 % 110 - 55}px`);
-    flake.style.setProperty("--fall-time", `${11 + index * 7 % 13}s`);
-    flake.style.setProperty("--fall-delay", `${-index * .83}s`);
-    flakes.append(flake);
-  }
-  snow.append(flakes);
-}
-
 function normalizeAngle(angle) {
   return ((angle % 360) + 360) % 360;
 }
@@ -322,7 +307,6 @@ function spin() {
 
 renderGiftBoxes();
 renderWheelLights();
-renderSnow();
 motionToggle.checked = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 soundToggle.addEventListener("change", () => {
   enableSound();
