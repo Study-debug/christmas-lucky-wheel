@@ -18,7 +18,15 @@ const skipMovie = document.getElementById("skip-movie");
 const movieDialog = document.getElementById("movie-dialog");
 const movie = document.getElementById("cat-movie");
 const movieStatus = document.getElementById("movie-status");
-const chatEndpoint = app.dataset.chatEndpoint.trim();
+const deepSeekKey = typeof dajuDeepSeekKey === "string" ? dajuDeepSeekKey.trim() : "";
+const deepSeekEndpoint = "https://api.deepseek.com/chat/completions";
+const deepSeekCharacter = [
+  "你是大橘，一只戴橘子帽的虎斑猫，是圣诞幸运大转盘里的聊天伙伴。",
+  "自然地用中文聊天，温暖、俏皮、简短。奖励是两个小蛋糕和十二杯奶茶。可以把想要的链接发给男朋友，也可以让他自己选。",
+  "《何须问》MV 由网页里的播放器播放。你可以告诉用户点「看」，不要声称能替用户操作网页、发送消息或完成兑奖。",
+  "用户明确要求查资料，或询问实时天气、新闻等时，先用网页搜索，根据来源回答。缺少必要地点时先问清。",
+  "查询时效信息时把具体日期加到搜索词里，核对来源覆盖所需日期。查不到可靠数据就说明情况，不要猜测。回复使用纯文本，来源由界面显示。",
+].join("\n");
 const transcript = [];
 let failedMessage;
 const arrivalOptions = new URLSearchParams(location.hash.slice(1));
@@ -91,7 +99,8 @@ function addSources(bubble, sources) {
   const links = document.createElement("ul");
   links.className = "message-sources";
   links.setAttribute("aria-label", "搜索来源");
-  for (const source of sources.slice(0, 4)) {
+  const rendered = new Set();
+  for (const source of sources) {
     if (typeof source?.url !== "string") continue;
     let url;
     try {
@@ -99,15 +108,17 @@ function addSources(bubble, sources) {
     } catch {
       continue;
     }
-    if (!["https:", "http:"].includes(url.protocol) || url.username || url.password) continue;
+    if (!["https:", "http:"].includes(url.protocol) || url.username || url.password || rendered.has(url.href)) continue;
     const item = document.createElement("li");
     const link = document.createElement("a");
     link.href = url.href;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
-    link.textContent = source.title || url.hostname;
+    link.textContent = typeof source.title === "string" && source.title.trim() ? source.title.trim().slice(0, 120) : url.hostname;
     item.append(link);
     links.append(item);
+    rendered.add(url.href);
+    if (rendered.size === 4) break;
   }
   if (links.childElementCount) bubble.append(links);
 }
@@ -147,22 +158,47 @@ function localReply(messages) {
   return "喵，我在听。今天有没有发生一件让你开心的小事？";
 }
 
+async function sendDeepSeek(options) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const response = await fetch(deepSeekEndpoint, options);
+      if (attempt || ![500, 502, 503, 504].includes(response.status)) return response;
+      await response.body?.cancel();
+    } catch (error) {
+      if (attempt || options.signal.aborted) throw error;
+    }
+    await new Promise(resolve => setTimeout(resolve, 500));
+  }
+}
+
 async function requestReply(messages) {
-  if (!chatEndpoint) return { content: localReply(messages) };
+  if (!deepSeekKey) return { content: localReply(messages) };
 
   const history = messages.slice(-12).map(message => ({
     role: message.role,
     content: message.content.slice(0, 600),
   }));
+  const firstUser = history.findIndex(message => message.role === "user");
+  const day = new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().slice(0, 10);
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 45000);
   try {
     let response;
     try {
-      response = await fetch(chatEndpoint, {
+      response = await sendDeepSeek({
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: history }),
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${deepSeekKey}` },
+        body: JSON.stringify({
+          model: "deepseek-flash",
+          messages: [
+            { role: "system", content: `${deepSeekCharacter}\n当前北京时间日期是 ${day}。涉及其他时区时按当地日期理解。` },
+            ...history.slice(firstUser),
+          ],
+          thinking: { type: "disabled" },
+          tools: [{ type: "deepseek_web_search" }],
+          max_tokens: 600,
+          stream: false,
+        }),
         signal: controller.signal,
       });
     } catch {
@@ -170,16 +206,24 @@ async function requestReply(messages) {
         ? "大橘等回复等太久了，可以再试一次。"
         : "大橘的聊天服务暂时无法访问，可以再试一次。");
     }
-    const { reply, error, sources } = await response.json();
-    if (!response.ok) throw new Error(typeof error === "string" ? error : "大橘暂时没连上，可以再试一次。");
+    if (response.status === 401) throw new Error("大橘的聊天密钥需要检查。");
+    if (response.status === 402) throw new Error("大橘的聊天余额用完了。");
+    if (response.status === 429) throw new Error("大橘现在有点忙，可以稍后再试。");
+    if (!response.ok) throw new Error("大橘暂时没连上，可以再试一次。");
+    const data = await response.json();
+    const message = data.choices?.[0]?.message;
+    const reply = message?.content;
     if (typeof reply !== "string" || !reply.trim()) throw new Error("大橘没有收到完整的回复，可以再试一次。");
+    const sources = Array.isArray(message.annotations) ? message.annotations
+      .filter(annotation => annotation?.type === "url_citation")
+      .map(annotation => annotation.url_citation) : [];
     return { content: reply.trim(), sources };
   } finally {
     clearTimeout(timeout);
   }
 }
 
-if (chatEndpoint) chatMode.textContent = "DeepSeek 在线";
+if (deepSeekKey) chatMode.textContent = "DeepSeek 在线";
 
 chatForm.addEventListener("submit", async event => {
   event.preventDefault();
