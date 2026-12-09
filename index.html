@@ -6,10 +6,19 @@
   <meta name="theme-color" content="#0c261e">
   <meta name="description" content="转动圣诞幸运大转盘，拆开写给你的节日来信。">
   <title>圣诞幸运大转盘</title>
-  <link rel="stylesheet" href="styles.css?v=orange-cat-mv">
+  <link rel="stylesheet" href="styles.css?v=christmas-opening">
+  <script src="opening.js" defer></script>
   <script src="wheel.js?v=orange-cat-mv" defer></script>
 </head>
 <body>
+  <dialog class="opening-screen" id="opening-screen" aria-label="圣诞开场">
+    <video id="opening-video" src="christmas-opening.mp4" poster="christmas-opening-poster.webp"
+      muted playsinline preload="none" aria-label="粉色星光汇成圣诞树和圣诞祝福"></video>
+    <button class="opening-skip" id="opening-skip" type="button" autofocus>跳过开场</button>
+    <button class="opening-play" id="opening-play" type="button" hidden>播放开场</button>
+    <div class="opening-progress" aria-hidden="true"></div>
+  </dialog>
+
   <div class="winter-air" id="winter-air" aria-hidden="true"></div>
   <main class="page">
     <section class="stage" aria-labelledby="page-title">
