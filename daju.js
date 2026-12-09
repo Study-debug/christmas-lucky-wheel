@@ -19,7 +19,8 @@ const movieDialog = document.getElementById("movie-dialog");
 const movie = document.getElementById("cat-movie");
 const movieStatus = document.getElementById("movie-status");
 const chatEndpoint = app.dataset.chatEndpoint.trim();
-const transcript = [{ role: "assistant", content: "我这有个好看的你看嘛？" }];
+const transcript = [];
+let failedMessage;
 const arrivalOptions = new URLSearchParams(location.hash.slice(1));
 const soundId = arrivalOptions.get("sound");
 const soundAllowed = !arrivalOptions.has("quiet");
@@ -92,8 +93,13 @@ function addSources(bubble, sources) {
   links.setAttribute("aria-label", "搜索来源");
   for (const source of sources.slice(0, 4)) {
     if (typeof source?.url !== "string") continue;
-    const url = URL.parse(source.url);
-    if (!url || !["https:", "http:"].includes(url.protocol) || url.username || url.password) continue;
+    let url;
+    try {
+      url = new URL(source.url);
+    } catch {
+      continue;
+    }
+    if (!["https:", "http:"].includes(url.protocol) || url.username || url.password) continue;
     const item = document.createElement("li");
     const link = document.createElement("a");
     link.href = url.href;
@@ -148,16 +154,29 @@ async function requestReply(messages) {
     role: message.role,
     content: message.content.slice(0, 600),
   }));
-  const response = await fetch(chatEndpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ messages: history }),
-    signal: AbortSignal.timeout(45000),
-  });
-  const { reply, error, sources } = await response.json();
-  if (!response.ok) throw new Error(typeof error === "string" ? error : "大橘暂时没连上，可以再试一次。");
-  if (typeof reply !== "string" || !reply.trim()) throw new Error("Chat reply was empty");
-  return { content: reply.trim(), sources };
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 45000);
+  try {
+    let response;
+    try {
+      response = await fetch(chatEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: history }),
+        signal: controller.signal,
+      });
+    } catch {
+      throw new Error(controller.signal.aborted
+        ? "大橘等回复等太久了，可以再试一次。"
+        : "大橘的聊天服务暂时无法访问，可以再试一次。");
+    }
+    const { reply, error, sources } = await response.json();
+    if (!response.ok) throw new Error(typeof error === "string" ? error : "大橘暂时没连上，可以再试一次。");
+    if (typeof reply !== "string" || !reply.trim()) throw new Error("大橘没有收到完整的回复，可以再试一次。");
+    return { content: reply.trim(), sources };
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 if (chatEndpoint) chatMode.textContent = "DeepSeek 在线";
@@ -173,15 +192,17 @@ chatForm.addEventListener("submit", async event => {
   const messages = [...transcript, userMessage];
   chatInput.value = "";
   sendButton.disabled = true;
-  addMessage(userMessage.role, userMessage.content);
+  if (failedMessage !== content) addMessage(userMessage.role, userMessage.content);
+  failedMessage = null;
   updateStatus("大橘正在想…");
 
   try {
     const { content, sources } = await requestReply(messages);
-    transcript.push(userMessage, { role: "assistant", content });
     addMessage("assistant", content, sources);
+    transcript.push(userMessage, { role: "assistant", content });
     updateStatus("");
   } catch (error) {
+    failedMessage = content;
     updateStatus(error instanceof Error && error.message.startsWith("大橘")
       ? error.message
       : "大橘暂时没连上。可以再试一次。");
@@ -207,7 +228,6 @@ watchMovie.addEventListener("click", () => {
 skipMovie.addEventListener("click", () => {
   movieChoice.hidden = true;
   const reply = "好呀，那我们聊会儿。";
-  transcript.push({ role: "assistant", content: reply });
   addMessage("assistant", reply);
   chatInput.focus();
 });
