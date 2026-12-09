@@ -20,20 +20,38 @@ const movie = document.getElementById("cat-movie");
 const movieStatus = document.getElementById("movie-status");
 const chatEndpoint = app.dataset.chatEndpoint.trim();
 const transcript = [{ role: "assistant", content: "我这有个好看的你看嘛？" }];
+const arrivalOptions = new URLSearchParams(location.hash.slice(1));
+const soundId = arrivalOptions.get("sound");
+const soundAllowed = !arrivalOptions.has("quiet");
+let soundChannel = soundId && /^[\da-f-]{36}$/i.test(soundId) && "BroadcastChannel" in window
+  ? new BroadcastChannel(`daju-arrival-${soundId}`)
+  : null;
+let stopSound;
 let arrivalRun = 0;
+
+function stopArrivalSound() {
+  if (soundChannel) {
+    soundChannel.postMessage("stop");
+    soundChannel.close();
+    soundChannel = null;
+  }
+  stopSound?.();
+  stopSound = null;
+}
 
 function revealChat() {
   app.classList.remove("is-preparing", "is-arriving");
   app.classList.add("is-ready");
   chatPanel.inert = false;
   arrivalAction.textContent = "重播出场";
+  stopArrivalSound();
 }
 
 const runSheet = new Image();
 runSheet.src = "daju-run.webp";
 const arrivalImages = Promise.allSettled([portrait.decode?.(), runSheet.decode?.()]);
 
-async function playArrival() {
+async function playArrival(playSoundHere = false) {
   const currentRun = ++arrivalRun;
   app.classList.remove("is-ready");
   app.classList.add("is-preparing");
@@ -47,6 +65,8 @@ async function playArrival() {
 
   app.classList.remove("is-preparing");
   app.classList.add("is-arriving");
+  if (soundChannel) soundChannel.postMessage("start");
+  if (playSoundHere) stopSound = dajuSound.play();
   const arrival = catMover.getAnimations?.().find(animation => animation.animationName === "cat-journey");
   if (arrival) await arrival.finished.catch(() => {});
   if (currentRun === arrivalRun) revealChat();
@@ -55,13 +75,15 @@ async function playArrival() {
 replayArrival.hidden = false;
 replayArrival.addEventListener("click", () => {
   if (app.classList.contains("is-ready")) {
-    playArrival();
+    if (soundAllowed) dajuSound.unlock();
+    playArrival(soundAllowed);
     return;
   }
   arrivalRun++;
   revealChat();
 });
 playArrival();
+window.addEventListener("pagehide", stopArrivalSound);
 
 function addMessage(role, content) {
   const row = document.createElement("div");

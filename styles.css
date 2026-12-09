@@ -62,23 +62,32 @@ button:focus-visible {
 .opening-screen::backdrop { background: transparent; }
 body:has(.opening-screen[open]) { overflow: hidden; }
 .opening-screen.is-leaving { opacity: 0; }
-.opening-screen[open]:not(.is-playing) {
+.opening-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   background:
     radial-gradient(circle at 44% 39%, #ffd6e2 0 1px, transparent 3px),
     radial-gradient(circle at 64% 46%, #eda8d4 0 1.2px, transparent 3.8px),
     radial-gradient(circle at 39% 58%, #c880b5 0 1px, transparent 3px),
     radial-gradient(ellipse at 50% 50%, #362034 0%, #160e1c 37%, var(--night) 72%);
+  transition: opacity .24s ease-out;
 }
 
+.opening-screen.is-playing::before { opacity: 0; }
+
 .opening-screen video {
+  position: relative;
   display: block;
   width: min(100vw, 177.78svh);
   height: auto;
   aspect-ratio: 16 / 9;
-  visibility: hidden;
+  opacity: 0;
+  transition: opacity .24s ease-out;
 }
 
-.opening-screen.is-playing video { visibility: visible; }
+.opening-screen.is-playing video { opacity: 1; }
 
 .opening-screen button {
   position: absolute;
@@ -95,18 +104,25 @@ body:has(.opening-screen[open]) { overflow: hidden; }
   font-weight: 700;
   cursor: pointer;
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.opening-screen button[hidden] { display: none; }
-.opening-screen button:hover,
-.opening-screen button:focus-visible { background: radial-gradient(ellipse at 50% 35%, #ae5e8c78, transparent 72%); }
 .opening-screen button:disabled { cursor: wait; }
 
 .opening-launch {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
+  transition: opacity .24s ease-out, visibility 0s;
 }
+
+.is-playing .opening-launch {
+  opacity: 0;
+  visibility: hidden;
+  transition-delay: 0s, .24s;
+}
+
+.is-playing .opening-present { animation-play-state: paused; }
 
 .opening-present {
   position: relative;
@@ -170,27 +186,6 @@ body:has(.opening-screen[open]) { overflow: hidden; }
   31% { transform: translateY(-.65rem) rotate(7deg); }
   58% { transform: translateY(.08rem) rotate(-5deg); }
   76% { transform: translateY(-.22rem) rotate(2deg); }
-}
-
-.opening-progress {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 3px;
-  background: #e78bb954;
-  visibility: hidden;
-}
-
-.opening-screen.is-playing .opening-progress { visibility: visible; }
-
-.opening-progress::before {
-  content: "";
-  display: block;
-  height: 100%;
-  transform: scaleX(var(--opening-progress, 0));
-  transform-origin: left;
-  background: #ffc1df;
 }
 
 @media (prefers-reduced-motion: reduce) {

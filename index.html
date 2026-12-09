@@ -6,9 +6,10 @@
   <meta name="theme-color" content="#08070a">
   <meta name="description" content="转动圣诞幸运大转盘，拆开写给你的节日来信。">
   <title>圣诞幸运大转盘</title>
-  <link rel="stylesheet" href="styles.css?v=christmas-gift-entry">
-  <script src="opening.js?v=gift-entry" defer></script>
-  <script src="wheel.js?v=daju-chat" defer></script>
+  <link rel="stylesheet" href="styles.css?v=quiet-gift-entry">
+  <script src="opening.js?v=quiet-gift-entry" defer></script>
+  <script src="daju-sound.js" defer></script>
+  <script src="wheel.js?v=daju-audio" defer></script>
   <script src="stardust.js" defer></script>
 </head>
 <body>
@@ -19,7 +20,6 @@
       <span class="opening-present" aria-hidden="true"><i></i><i></i></span>
       <span id="opening-label">点我</span>
     </button>
-    <div class="opening-progress" aria-hidden="true"></div>
   </dialog>
 
   <canvas class="stardust" id="stardust" aria-hidden="true"></canvas>
@@ -111,7 +111,7 @@
       <div class="greeting-stars" data-letter-panel="greeting" aria-hidden="true" hidden>✦ ❄ ✦</div>
     </div>
     <button class="spin-button result-action" type="button" id="result-action" autofocus>拆信</button>
-    <a class="result-secondary" href="daju.html" target="_blank" rel="noopener"
+    <a class="result-secondary" id="summon-daju" href="daju.html" target="_blank" rel="noopener"
       data-letter-panel="rewards greeting" hidden>召唤大橘</a>
   </dialog>
 </body>

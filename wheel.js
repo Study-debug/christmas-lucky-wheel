@@ -17,6 +17,7 @@ const resultDialog = document.getElementById("result-dialog");
 const resultTitle = document.getElementById("result-title");
 const resultAction = document.getElementById("result-action");
 const resultClose = document.getElementById("result-close");
+const summonDaju = document.getElementById("summon-daju");
 const letterPanels = document.querySelectorAll("[data-letter-panel]");
 const rewardCard = document.getElementById("reward-card");
 const letterGlitter = document.getElementById("letter-glitter");
@@ -311,6 +312,35 @@ motionToggle.addEventListener("change", () => {
 spinButton.addEventListener("click", () => {
   if (letterStage) resultDialog.showModal();
   else spin();
+});
+summonDaju.addEventListener("click", () => {
+  const destination = new URL("daju.html", location.href);
+  if (!soundToggle.checked) {
+    destination.hash = "quiet";
+  } else {
+    dajuSound.unlock();
+    if ("BroadcastChannel" in window) {
+      const id = crypto.randomUUID();
+      const channel = new BroadcastChannel(`daju-arrival-${id}`);
+      let stopSound;
+      function closeChannel() {
+        stopSound?.();
+        channel.close();
+      }
+      const expiry = window.setTimeout(closeChannel, 15000);
+      channel.addEventListener("message", ({ data }) => {
+        if (data === "start" && !stopSound && soundToggle.checked) stopSound = dajuSound.play();
+        if (data === "stop") {
+          window.clearTimeout(expiry);
+          closeChannel();
+        }
+      });
+      destination.hash = `sound=${id}`;
+    } else {
+      dajuSound.play();
+    }
+  }
+  summonDaju.href = destination.href;
 });
 resultAction.addEventListener("click", () => {
   switch (letterStage) {
