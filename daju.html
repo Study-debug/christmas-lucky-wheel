@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#120b1a">
+  <title>和大橘聊聊</title>
+  <link rel="preload" href="orange-cat.webp" as="image">
+  <link rel="preload" href="daju-run.webp" as="image" media="(prefers-reduced-motion: no-preference)">
+  <link rel="stylesheet" href="daju.css">
+  <script src="daju.js" defer></script>
+</head>
+<body>
+  <main class="daju-app" id="daju-app" data-chat-endpoint="">
+    <header class="daju-topbar">
+      <a class="back-link" href="./"><span aria-hidden="true">‹</span> 返回转盘</a>
+    </header>
+
+    <section class="cat-scene" aria-label="大橘登场">
+      <div class="cat-halo" aria-hidden="true"></div>
+      <div class="cat-floor" aria-hidden="true"></div>
+      <div class="cat-portal" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i></div>
+      <div class="cat-mover" id="cat-mover">
+        <img class="cat-idle" id="daju-portrait" src="orange-cat.webp" width="512" height="518"
+          alt="戴橘子帽、背着小橘子的大橘">
+        <div class="cat-run" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section class="chat-panel" id="chat-panel" aria-labelledby="chat-title">
+      <header class="chat-header">
+        <h1 id="chat-title">和大橘聊聊</h1>
+        <span class="chat-mode" id="chat-mode">本地试玩</span>
+      </header>
+      <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-label="大橘聊天记录" tabindex="0">
+        <div class="message-row message-row--cat">
+          <div class="cat-avatar" aria-hidden="true"></div>
+          <div class="message">
+            <p>我这有个好看的你看嘛？</p>
+            <div class="movie-choice" id="movie-choice">
+              <button class="small-button small-button--primary" id="watch-movie" type="button">看</button>
+              <button class="small-button" id="skip-movie" type="button">不看</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="chat-status" id="chat-status" role="status" hidden></p>
+      <form class="chat-form" id="chat-form">
+        <label class="sr-only" for="chat-input">给大橘发消息</label>
+        <input id="chat-input" name="message" type="text" maxlength="600" autocomplete="off"
+          enterkeyhint="send" placeholder="给大橘发消息…" required>
+        <button id="send-message" class="send-button" type="submit">发送<span aria-hidden="true"> ↗</span></button>
+      </form>
+    </section>
+  </main>
+
+  <dialog class="movie-dialog" id="movie-dialog" aria-labelledby="movie-title">
+    <h2 id="movie-title">《何须问》</h2>
+    <p>白蛇浮生定情曲 MV</p>
+    <video id="cat-movie" controls playsinline preload="none" src="he-xu-wen.mp4"
+      aria-label="何须问，白蛇浮生定情曲 MV"></video>
+    <p class="movie-status" id="movie-status" role="status" hidden></p>
+    <form method="dialog"><button class="small-button" type="submit">返回对话</button></form>
+  </dialog>
+</body>
+</html>

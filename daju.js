@@ -1,0 +1,138 @@
+"use strict";
+
+const app = document.getElementById("daju-app");
+const catMover = document.getElementById("cat-mover");
+const chatPanel = document.getElementById("chat-panel");
+const chatLog = document.getElementById("chat-log");
+const chatMode = document.getElementById("chat-mode");
+const chatStatus = document.getElementById("chat-status");
+const chatForm = document.getElementById("chat-form");
+const chatInput = document.getElementById("chat-input");
+const sendButton = document.getElementById("send-message");
+const movieChoice = document.getElementById("movie-choice");
+const watchMovie = document.getElementById("watch-movie");
+const skipMovie = document.getElementById("skip-movie");
+const movieDialog = document.getElementById("movie-dialog");
+const movie = document.getElementById("cat-movie");
+const movieStatus = document.getElementById("movie-status");
+const chatEndpoint = app.dataset.chatEndpoint.trim();
+const transcript = [{ role: "assistant", content: "我这有个好看的你看嘛？" }];
+
+function revealChat() {
+  app.classList.remove("is-arriving");
+  app.classList.add("is-ready");
+  chatPanel.inert = false;
+}
+
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  revealChat();
+} else {
+  chatPanel.inert = true;
+  app.classList.add("is-arriving");
+  const arrival = catMover.getAnimations?.().find(animation => animation.animationName === "cat-journey");
+  if (arrival) arrival.finished.then(revealChat, revealChat);
+  else revealChat();
+}
+
+function addMessage(role, content) {
+  const row = document.createElement("div");
+  row.className = `message-row message-row--${role === "user" ? "user" : "cat"}`;
+  if (role === "assistant") {
+    const avatar = document.createElement("div");
+    avatar.className = "cat-avatar";
+    avatar.setAttribute("aria-hidden", "true");
+    row.append(avatar);
+  }
+  const bubble = document.createElement("p");
+  bubble.className = "message";
+  bubble.textContent = content;
+  row.append(bubble);
+  chatLog.append(row);
+  chatLog.scrollTop = chatLog.scrollHeight;
+}
+
+function updateStatus(text) {
+  chatStatus.textContent = text;
+  chatStatus.hidden = !text;
+}
+
+function localReply(messages) {
+  const latest = messages.at(-1).content;
+  if (/奶茶|蛋糕|奖励|礼物|转盘/.test(latest)) return "我替你记着呢，2 个小蛋糕和 12 杯奶茶！第一杯你想喝什么口味？";
+  if (/圣诞|元旦|双旦|新年/.test(latest)) return "双旦快乐！祝你冬天有热奶茶，拆礼物的时候也有惊喜。";
+  if (/名字|是谁|大橘|你好|嗨|喵/.test(latest)) return "喵，我是大橘！这顶橘子帽是不是很适合我？";
+  if (/难过|累|不开心|烦/.test(latest)) return "来我这儿坐一会儿吧。想说的时候，大橘就在这儿听。";
+  if (/谢谢|感谢/.test(latest)) return "不客气！大橘把祝福都留给你。";
+  return "喵，我在听。今天有没有发生一件让你开心的小事？";
+}
+
+async function requestReply(messages) {
+  if (!chatEndpoint) return localReply(messages);
+
+  // Configure a server endpoint that accepts { messages } and returns { reply }.
+  // Keep DeepSeek credentials on that server.
+  const response = await fetch(chatEndpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ messages: messages.slice(-24) }),
+    signal: AbortSignal.timeout(45000),
+  });
+  if (!response.ok) throw new Error("Chat request failed");
+  const { reply } = await response.json();
+  if (typeof reply !== "string" || !reply.trim()) throw new Error("Chat reply was empty");
+  return reply.trim();
+}
+
+if (chatEndpoint) chatMode.textContent = "在线对话";
+
+chatForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (sendButton.disabled) return;
+
+  const content = chatInput.value.trim();
+  if (!content) return;
+
+  const userMessage = { role: "user", content };
+  const messages = [...transcript, userMessage];
+  chatInput.value = "";
+  sendButton.disabled = true;
+  addMessage(userMessage.role, userMessage.content);
+  updateStatus("大橘正在想…");
+
+  try {
+    const reply = { role: "assistant", content: await requestReply(messages) };
+    transcript.push(userMessage, reply);
+    addMessage(reply.role, reply.content);
+    updateStatus("");
+  } catch {
+    updateStatus("大橘暂时没连上。可以再试一次。");
+    if (!chatInput.value) chatInput.value = content;
+  } finally {
+    sendButton.disabled = false;
+  }
+});
+
+function updateMovieStatus(text) {
+  movieStatus.textContent = text;
+  movieStatus.hidden = !text;
+}
+
+watchMovie.addEventListener("click", () => {
+  movieDialog.showModal();
+  updateMovieStatus("");
+  movie.play().catch(error => {
+    if (movieDialog.open && error.name === "NotAllowedError") updateMovieStatus("点播放器里的播放键继续。");
+  });
+});
+
+skipMovie.addEventListener("click", () => {
+  movieChoice.hidden = true;
+  const reply = "好呀，那我们聊会儿。";
+  transcript.push({ role: "assistant", content: reply });
+  addMessage("assistant", reply);
+  chatInput.focus();
+});
+
+movie.addEventListener("playing", () => updateMovieStatus(""));
+movie.addEventListener("error", () => updateMovieStatus("视频暂时无法播放，刷新网页后可以重试。"));
+movieDialog.addEventListener("close", () => movie.pause());
