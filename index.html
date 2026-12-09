@@ -7,6 +7,7 @@
   <meta name="description" content="转动圣诞幸运大转盘，拆开写给你的节日来信。">
   <title>圣诞幸运大转盘</title>
   <link rel="stylesheet" href="styles.css?v=quiet-gift-entry">
+  <link rel="stylesheet" href="snow.css">
   <script src="opening.js?v=opening-music" defer></script>
   <script src="daju-sound.js?v=arrival-volume" defer></script>
   <script src="wheel.js?v=daju-audio" defer></script>
@@ -20,8 +21,10 @@
       <span class="opening-present" aria-hidden="true"><i></i><i></i></span>
       <span id="opening-label">点我</span>
     </button>
+    <div class="site-snow" aria-hidden="true"></div>
   </dialog>
 
+  <div class="site-snow" aria-hidden="true"></div>
   <canvas class="stardust" id="stardust" aria-hidden="true"></canvas>
   <main class="page">
     <section class="stage" aria-labelledby="page-title">
@@ -56,6 +59,7 @@
   </main>
 
   <dialog class="result-dialog" id="result-dialog" aria-labelledby="result-title">
+    <div class="site-snow" aria-hidden="true"></div>
     <!-- Golden glitters by Mixkit, adapted under the Mixkit Stock Video Free License. -->
     <video class="letter-glitter" id="letter-glitter" src="letter-glitter.mp4" preload="auto" muted playsinline aria-hidden="true"></video>
     <audio id="bear-voice" src="bear-voice.mp3" preload="auto"></audio>
