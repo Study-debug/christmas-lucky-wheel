@@ -120,21 +120,23 @@ function localReply(messages) {
 async function requestReply(messages) {
   if (!chatEndpoint) return localReply(messages);
 
-  // Configure a server endpoint that accepts { messages } and returns { reply }.
-  // Keep DeepSeek credentials on that server.
+  const history = messages.slice(-12).map(message => ({
+    role: message.role,
+    content: message.content.slice(0, 600),
+  }));
   const response = await fetch(chatEndpoint, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ messages: messages.slice(-24) }),
+    body: JSON.stringify({ messages: history }),
     signal: AbortSignal.timeout(45000),
   });
-  if (!response.ok) throw new Error("Chat request failed");
-  const { reply } = await response.json();
+  const { reply, error } = await response.json();
+  if (!response.ok) throw new Error(typeof error === "string" ? error : "大橘暂时没连上，可以再试一次。");
   if (typeof reply !== "string" || !reply.trim()) throw new Error("Chat reply was empty");
   return reply.trim();
 }
 
-if (chatEndpoint) chatMode.textContent = "在线对话";
+if (chatEndpoint) chatMode.textContent = "DeepSeek 在线";
 
 chatForm.addEventListener("submit", async event => {
   event.preventDefault();
@@ -155,8 +157,10 @@ chatForm.addEventListener("submit", async event => {
     transcript.push(userMessage, reply);
     addMessage(reply.role, reply.content);
     updateStatus("");
-  } catch {
-    updateStatus("大橘暂时没连上。可以再试一次。");
+  } catch (error) {
+    updateStatus(error instanceof Error && error.message.startsWith("大橘")
+      ? error.message
+      : "大橘暂时没连上。可以再试一次。");
     if (!chatInput.value) chatInput.value = content;
   } finally {
     sendButton.disabled = false;
