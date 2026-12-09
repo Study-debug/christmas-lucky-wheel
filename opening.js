@@ -25,15 +25,19 @@ function enterWheel() {
   }, 400);
 }
 
-function playOpening() {
+async function playOpening() {
   openingPlay.disabled = true;
   openingTimeout = window.setTimeout(enterWheel, 8500);
-  openingVideo.play().catch(() => {
-    window.clearTimeout(openingTimeout);
-    if (openingScreen.open && !openingScreen.classList.contains("is-leaving")) {
-      openingPlay.disabled = false;
+  try {
+    await openingVideo.play();
+  } catch (error) {
+    if (error.name !== "NotAllowedError") {
+      enterWheel();
+      return;
     }
-  });
+    openingVideo.muted = true;
+    await openingVideo.play().catch(enterWheel);
+  }
 }
 
 openingPlay.addEventListener("click", playOpening);
