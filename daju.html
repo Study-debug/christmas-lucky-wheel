@@ -6,19 +6,23 @@
   <meta name="theme-color" content="#120b1a">
   <title>和大橘聊聊</title>
   <link rel="preload" href="orange-cat.webp" as="image">
-  <link rel="preload" href="daju-run.webp" as="image" media="(prefers-reduced-motion: no-preference)">
-  <link rel="stylesheet" href="daju.css">
-  <script src="daju.js" defer></script>
+  <link rel="preload" href="daju-run.webp" as="image">
+  <link rel="stylesheet" href="daju.css?v=transparent-chat">
+  <script src="daju.js?v=daju-runs-up" defer></script>
 </head>
 <body>
   <main class="daju-app" id="daju-app" data-chat-endpoint="">
     <header class="daju-topbar">
       <a class="back-link" href="./"><span aria-hidden="true">‹</span> 返回转盘</a>
+      <button class="replay-button" id="replay-arrival" type="button" hidden>
+        <span aria-hidden="true">↻</span> <span id="arrival-action">重播出场</span>
+      </button>
     </header>
 
     <section class="cat-scene" aria-label="大橘登场">
       <div class="cat-halo" aria-hidden="true"></div>
       <div class="cat-floor" aria-hidden="true"></div>
+      <div class="cat-trail" aria-hidden="true"></div>
       <div class="cat-portal" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i></div>
       <div class="cat-mover" id="cat-mover">
         <img class="cat-idle" id="daju-portrait" src="orange-cat.webp" width="512" height="518"

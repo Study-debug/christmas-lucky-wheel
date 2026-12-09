@@ -2,8 +2,8 @@
 
 const openingScreen = document.getElementById("opening-screen");
 const openingVideo = document.getElementById("opening-video");
-const openingSkip = document.getElementById("opening-skip");
 const openingPlay = document.getElementById("opening-play");
+const openingLabel = document.getElementById("opening-label");
 const reduceOpeningMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 let openingTimeout;
@@ -27,23 +27,25 @@ function enterWheel() {
 }
 
 function playOpening() {
-  openingPlay.hidden = true;
+  openingPlay.disabled = true;
+  openingLabel.textContent = "正在打开…";
   openingTimeout = window.setTimeout(enterWheel, 8500);
   openingVideo.play().catch(() => {
     window.clearTimeout(openingTimeout);
     if (openingScreen.open && !openingScreen.classList.contains("is-leaving")) {
-      openingPlay.hidden = false;
+      openingPlay.disabled = false;
+      openingLabel.textContent = "点我";
     }
   });
 }
 
-openingSkip.addEventListener("click", enterWheel);
 openingPlay.addEventListener("click", playOpening);
-openingScreen.addEventListener("cancel", event => {
-  event.preventDefault();
-  enterWheel();
+openingScreen.addEventListener("cancel", event => event.preventDefault());
+openingVideo.addEventListener("playing", () => {
+  window.clearTimeout(openingTimeout);
+  openingScreen.classList.add("is-playing");
+  openingPlay.hidden = true;
 });
-openingVideo.addEventListener("playing", () => window.clearTimeout(openingTimeout));
 openingVideo.addEventListener("ended", enterWheel);
 openingVideo.addEventListener("error", enterWheel);
 openingVideo.addEventListener("timeupdate", () => {
@@ -53,8 +55,3 @@ openingVideo.addEventListener("timeupdate", () => {
 });
 
 openingScreen.showModal();
-if (reduceOpeningMotion.matches) {
-  openingPlay.hidden = false;
-} else {
-  playOpening();
-}

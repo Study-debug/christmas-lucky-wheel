@@ -2,6 +2,9 @@
 
 const app = document.getElementById("daju-app");
 const catMover = document.getElementById("cat-mover");
+const portrait = document.getElementById("daju-portrait");
+const replayArrival = document.getElementById("replay-arrival");
+const arrivalAction = document.getElementById("arrival-action");
 const chatPanel = document.getElementById("chat-panel");
 const chatLog = document.getElementById("chat-log");
 const chatMode = document.getElementById("chat-mode");
@@ -17,22 +20,48 @@ const movie = document.getElementById("cat-movie");
 const movieStatus = document.getElementById("movie-status");
 const chatEndpoint = app.dataset.chatEndpoint.trim();
 const transcript = [{ role: "assistant", content: "我这有个好看的你看嘛？" }];
+let arrivalRun = 0;
 
 function revealChat() {
-  app.classList.remove("is-arriving");
+  app.classList.remove("is-preparing", "is-arriving");
   app.classList.add("is-ready");
   chatPanel.inert = false;
+  arrivalAction.textContent = "重播出场";
 }
 
-if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  revealChat();
-} else {
+const runSheet = new Image();
+runSheet.src = "daju-run.webp";
+const arrivalImages = Promise.allSettled([portrait.decode?.(), runSheet.decode?.()]);
+
+async function playArrival() {
+  const currentRun = ++arrivalRun;
+  app.classList.remove("is-ready");
+  app.classList.add("is-preparing");
   chatPanel.inert = true;
+  arrivalAction.textContent = "跳过出场";
+
+  let loadTimeout;
+  await Promise.race([arrivalImages, new Promise(resolve => { loadTimeout = setTimeout(resolve, 3000); })]);
+  clearTimeout(loadTimeout);
+  if (currentRun !== arrivalRun) return;
+
+  app.classList.remove("is-preparing");
   app.classList.add("is-arriving");
   const arrival = catMover.getAnimations?.().find(animation => animation.animationName === "cat-journey");
-  if (arrival) arrival.finished.then(revealChat, revealChat);
-  else revealChat();
+  if (arrival) await arrival.finished.catch(() => {});
+  if (currentRun === arrivalRun) revealChat();
 }
+
+replayArrival.hidden = false;
+replayArrival.addEventListener("click", () => {
+  if (app.classList.contains("is-ready")) {
+    playArrival();
+    return;
+  }
+  arrivalRun++;
+  revealChat();
+});
+playArrival();
 
 function addMessage(role, content) {
   const row = document.createElement("div");
