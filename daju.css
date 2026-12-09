@@ -213,7 +213,7 @@ button, a { touch-action: manipulation; }
 .is-arriving .cat-run { animation: switch-run var(--arrival-time) steps(1, end) both, run-paws .39s steps(1, end) infinite; }
 .is-arriving .cat-portal { animation: portal-open 1s ease-out both; }
 .is-arriving .cat-trail { animation: trail-flash var(--arrival-time) ease-out both; }
-.is-ready .cat-idle { animation: cat-breath 4.2s ease-in-out infinite alternate; }
+.is-ready .cat-idle { animation: cat-idle-poses 15s ease-in-out infinite; }
 
 @keyframes cat-journey {
   0% {
@@ -274,9 +274,17 @@ button, a { touch-action: manipulation; }
   47%, 66% { opacity: .85; }
 }
 
-@keyframes cat-breath {
-  from { transform: rotate(-1deg); }
-  to { transform: rotate(1.2deg) scaleY(1.014); }
+@keyframes cat-idle-poses {
+  /* Breathe, look to either side, then make a small hop. */
+  0%, 26%, 46%, 66%, 85%, 100% { transform: none; }
+  12%, 34%, 75%, 93% { transform: scale(1.012, 1.026); }
+  49% { transform: rotate(-8deg) scaleY(1.02); }
+  53% { transform: rotate(-7deg) scaleY(1.02); }
+  57% { transform: rotate(7deg) scaleY(1.02); }
+  60% { transform: rotate(6deg) scaleY(1.02); }
+  69% { transform: scale(1.07, .93); animation-timing-function: cubic-bezier(.16,.72,.4,1); }
+  71% { transform: translateY(-15%) rotate(4deg) scale(.97, 1.04); animation-timing-function: cubic-bezier(.55,.05,.83,.55); }
+  73% { transform: scale(1.07, .94); }
 }
 
 .chat-panel {
@@ -351,6 +359,15 @@ button, a { touch-action: manipulation; }
 }
 
 .message p, p.message { margin: 0; white-space: pre-wrap; }
+.message-sources {
+  margin: .55rem 0 0;
+  padding: .48rem 0 0;
+  border-top: 1px solid #f9b5dc3d;
+  list-style: none;
+  font-size: .8em;
+}
+.message-sources li + li { margin-top: .2rem; }
+.message-sources a { color: #ffd7ec; overflow-wrap: anywhere; text-underline-offset: .16em; }
 .movie-choice { display: flex; gap: .5rem; margin-top: .55rem; }
 
 .small-button, .send-button {

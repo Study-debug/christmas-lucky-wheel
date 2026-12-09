@@ -17,6 +17,7 @@ const dajuSound = (() => {
 
     const base = context.currentTime + .025;
     const output = context.createGain();
+    output.gain.value = 1.8;
     output.connect(context.destination);
     const voices = [];
 

@@ -85,7 +85,28 @@ replayArrival.addEventListener("click", () => {
 playArrival();
 window.addEventListener("pagehide", stopArrivalSound);
 
-function addMessage(role, content) {
+function addSources(bubble, sources) {
+  if (!Array.isArray(sources)) return;
+  const links = document.createElement("ul");
+  links.className = "message-sources";
+  links.setAttribute("aria-label", "搜索来源");
+  for (const source of sources.slice(0, 4)) {
+    if (typeof source?.url !== "string") continue;
+    const url = URL.parse(source.url);
+    if (!url || !["https:", "http:"].includes(url.protocol) || url.username || url.password) continue;
+    const item = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = url.href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = source.title || url.hostname;
+    item.append(link);
+    links.append(item);
+  }
+  if (links.childElementCount) bubble.append(links);
+}
+
+function addMessage(role, content, sources) {
   const row = document.createElement("div");
   row.className = `message-row message-row--${role === "user" ? "user" : "cat"}`;
   if (role === "assistant") {
@@ -94,9 +115,12 @@ function addMessage(role, content) {
     avatar.setAttribute("aria-hidden", "true");
     row.append(avatar);
   }
-  const bubble = document.createElement("p");
+  const bubble = document.createElement("div");
   bubble.className = "message";
-  bubble.textContent = content;
+  const paragraph = document.createElement("p");
+  paragraph.textContent = content;
+  bubble.append(paragraph);
+  addSources(bubble, sources);
   row.append(bubble);
   chatLog.append(row);
   chatLog.scrollTop = chatLog.scrollHeight;
@@ -118,7 +142,7 @@ function localReply(messages) {
 }
 
 async function requestReply(messages) {
-  if (!chatEndpoint) return localReply(messages);
+  if (!chatEndpoint) return { content: localReply(messages) };
 
   const history = messages.slice(-12).map(message => ({
     role: message.role,
@@ -130,10 +154,10 @@ async function requestReply(messages) {
     body: JSON.stringify({ messages: history }),
     signal: AbortSignal.timeout(45000),
   });
-  const { reply, error } = await response.json();
+  const { reply, error, sources } = await response.json();
   if (!response.ok) throw new Error(typeof error === "string" ? error : "大橘暂时没连上，可以再试一次。");
   if (typeof reply !== "string" || !reply.trim()) throw new Error("Chat reply was empty");
-  return reply.trim();
+  return { content: reply.trim(), sources };
 }
 
 if (chatEndpoint) chatMode.textContent = "DeepSeek 在线";
@@ -153,9 +177,9 @@ chatForm.addEventListener("submit", async event => {
   updateStatus("大橘正在想…");
 
   try {
-    const reply = { role: "assistant", content: await requestReply(messages) };
-    transcript.push(userMessage, reply);
-    addMessage(reply.role, reply.content);
+    const { content, sources } = await requestReply(messages);
+    transcript.push(userMessage, { role: "assistant", content });
+    addMessage("assistant", content, sources);
     updateStatus("");
   } catch (error) {
     updateStatus(error instanceof Error && error.message.startsWith("大橘")
