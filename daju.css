@@ -439,6 +439,15 @@ button, a { touch-action: manipulation; }
   background: #08070a;
 }
 
+.movie-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .55rem;
+}
+
+.movie-actions a { text-decoration: none; }
+
 @media (max-width: 420px) {
   .daju-app { width: calc(100% - 1.35rem); }
   .cat-scene { --cat-size: clamp(10.25rem, 53vw, 13rem); }

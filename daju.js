@@ -18,6 +18,8 @@ const skipMovie = document.getElementById("skip-movie");
 const movieDialog = document.getElementById("movie-dialog");
 const movie = document.getElementById("cat-movie");
 const movieStatus = document.getElementById("movie-status");
+const retryMovie = document.getElementById("retry-movie");
+let movieWaitTimer;
 const deepSeekKey = typeof dajuDeepSeekKey === "string" ? dajuDeepSeekKey.trim() : "";
 const deepSeekEndpoint = "https://api.deepseek.com/chat/completions";
 const deepSeekCharacter = [
@@ -256,17 +258,55 @@ chatForm.addEventListener("submit", async event => {
   }
 });
 
-function updateMovieStatus(text) {
+function updateMovieStatus(text, canRetry = false) {
   movieStatus.textContent = text;
   movieStatus.hidden = !text;
+  retryMovie.hidden = !canRetry;
+}
+
+function clearMovieWait() {
+  clearTimeout(movieWaitTimer);
+  movieWaitTimer = undefined;
+}
+
+function waitForMovie() {
+  if (!movieDialog.open || movieWaitTimer !== undefined) return;
+  updateMovieStatus("正在缓冲…");
+  movieWaitTimer = setTimeout(() => {
+    movieWaitTimer = undefined;
+    updateMovieStatus("视频还在缓冲，可以重试或去 B 站播放。", true);
+  }, 6000);
+}
+
+function showMovieError() {
+  clearMovieWait();
+  if (movieDialog.open) updateMovieStatus("视频暂时加载失败，可以重试或去 B 站播放。", true);
+}
+
+function playMovie() {
+  if (movie.paused) waitForMovie();
+  movie.play().catch(error => {
+    if (!movieDialog.open || error.name === "AbortError") return;
+    if (error.name === "NotAllowedError") {
+      clearMovieWait();
+      updateMovieStatus("点播放器里的播放键继续。");
+    } else {
+      showMovieError();
+    }
+  });
 }
 
 watchMovie.addEventListener("click", () => {
   movieDialog.showModal();
-  updateMovieStatus("");
-  movie.play().catch(error => {
-    if (movieDialog.open && error.name === "NotAllowedError") updateMovieStatus("点播放器里的播放键继续。");
-  });
+  if (movie.error) movie.load();
+  playMovie();
+});
+
+retryMovie.addEventListener("click", () => {
+  clearMovieWait();
+  movie.load();
+  playMovie();
+  movie.focus();
 });
 
 skipMovie.addEventListener("click", () => {
@@ -276,6 +316,14 @@ skipMovie.addEventListener("click", () => {
   chatInput.focus();
 });
 
-movie.addEventListener("playing", () => updateMovieStatus(""));
-movie.addEventListener("error", () => updateMovieStatus("视频暂时无法播放，刷新网页后可以重试。"));
-movieDialog.addEventListener("close", () => movie.pause());
+movie.addEventListener("waiting", waitForMovie);
+movie.addEventListener("playing", () => {
+  clearMovieWait();
+  updateMovieStatus("");
+});
+movie.addEventListener("error", showMovieError);
+movieDialog.addEventListener("close", () => {
+  clearMovieWait();
+  movie.pause();
+  updateMovieStatus("");
+});

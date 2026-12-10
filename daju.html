@@ -7,11 +7,11 @@
   <title>和大橘聊聊</title>
   <link rel="preload" href="orange-cat.webp" as="image">
   <link rel="preload" href="daju-run.webp" as="image">
-  <link rel="stylesheet" href="daju.css?v=search-and-idle">
+  <link rel="stylesheet" href="daju.css?v=mobile-mv">
   <link rel="stylesheet" href="snow.css">
   <script src="daju-sound.js?v=arrival-volume" defer></script>
   <script src="daju-config.js?v=static-direct-1" defer></script>
-  <script src="daju.js?v=deepseek-direct" defer></script>
+  <script src="daju.js?v=mobile-mv" defer></script>
 </head>
 <body>
   <div class="site-snow" aria-hidden="true"></div>
@@ -66,10 +66,15 @@
     <div class="site-snow" aria-hidden="true"></div>
     <h2 id="movie-title">《何须问》</h2>
     <p>白蛇浮生定情曲 MV</p>
-    <video id="cat-movie" controls playsinline preload="none" src="he-xu-wen.mp4"
+    <video id="cat-movie" controls playsinline preload="none" src="he-xu-wen-mobile.mp4"
       aria-label="何须问，白蛇浮生定情曲 MV"></video>
     <p class="movie-status" id="movie-status" role="status" hidden></p>
-    <form method="dialog"><button class="small-button" type="submit">返回对话</button></form>
+    <form class="movie-actions" method="dialog">
+      <button class="small-button small-button--primary" id="retry-movie" type="button" hidden>重试播放</button>
+      <a class="small-button" href="https://www.bilibili.com/video/av1156361529/"
+        target="_blank" rel="noopener noreferrer">去 B 站播放 ↗</a>
+      <button class="small-button" type="submit">返回对话</button>
+    </form>
   </dialog>
 </body>
 </html>
