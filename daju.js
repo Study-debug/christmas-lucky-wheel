@@ -12,20 +12,12 @@ const chatStatus = document.getElementById("chat-status");
 const chatForm = document.getElementById("chat-form");
 const chatInput = document.getElementById("chat-input");
 const sendButton = document.getElementById("send-message");
-const movieChoice = document.getElementById("movie-choice");
-const watchMovie = document.getElementById("watch-movie");
-const skipMovie = document.getElementById("skip-movie");
-const movieDialog = document.getElementById("movie-dialog");
-const movie = document.getElementById("cat-movie");
-const movieStatus = document.getElementById("movie-status");
-const retryMovie = document.getElementById("retry-movie");
-let movieWaitTimer;
 const deepSeekKey = typeof dajuDeepSeekKey === "string" ? dajuDeepSeekKey.trim() : "";
 const deepSeekEndpoint = "https://api.deepseek.com/chat/completions";
 const deepSeekCharacter = [
   "你是大橘，一只戴橘子帽的虎斑猫，是圣诞幸运大转盘里的聊天伙伴。",
   "自然地用中文聊天，温暖、俏皮、简短。奖励是两个小蛋糕和十二杯奶茶。可以把想要的链接发给男朋友，也可以让他自己选。",
-  "《何须问》MV 由网页里的播放器播放。你可以告诉用户点「看」，不要声称能替用户操作网页、发送消息或完成兑奖。",
+  "不要声称能替用户操作网页、发送消息或完成兑奖。",
   "用户明确要求查资料，或询问实时天气、新闻等时，先用网页搜索，根据来源回答。缺少必要地点时先问清。",
   "查询时效信息时把具体日期加到搜索词里，核对来源覆盖所需日期。查不到可靠数据就说明情况，不要猜测。回复使用纯文本，来源由界面显示。",
 ].join("\n");
@@ -258,72 +250,3 @@ chatForm.addEventListener("submit", async event => {
   }
 });
 
-function updateMovieStatus(text, canRetry = false) {
-  movieStatus.textContent = text;
-  movieStatus.hidden = !text;
-  retryMovie.hidden = !canRetry;
-}
-
-function clearMovieWait() {
-  clearTimeout(movieWaitTimer);
-  movieWaitTimer = undefined;
-}
-
-function waitForMovie() {
-  if (!movieDialog.open || movieWaitTimer !== undefined) return;
-  updateMovieStatus("正在缓冲…");
-  movieWaitTimer = setTimeout(() => {
-    movieWaitTimer = undefined;
-    updateMovieStatus("视频还在缓冲，可以重试或去 B 站播放。", true);
-  }, 6000);
-}
-
-function showMovieError() {
-  clearMovieWait();
-  if (movieDialog.open) updateMovieStatus("视频暂时加载失败，可以重试或去 B 站播放。", true);
-}
-
-function playMovie() {
-  if (movie.paused) waitForMovie();
-  movie.play().catch(error => {
-    if (!movieDialog.open || error.name === "AbortError") return;
-    if (error.name === "NotAllowedError") {
-      clearMovieWait();
-      updateMovieStatus("点播放器里的播放键继续。");
-    } else {
-      showMovieError();
-    }
-  });
-}
-
-watchMovie.addEventListener("click", () => {
-  movieDialog.showModal();
-  if (movie.error) movie.load();
-  playMovie();
-});
-
-retryMovie.addEventListener("click", () => {
-  clearMovieWait();
-  movie.load();
-  playMovie();
-  movie.focus();
-});
-
-skipMovie.addEventListener("click", () => {
-  movieChoice.hidden = true;
-  const reply = "好呀，那我们聊会儿。";
-  addMessage("assistant", reply);
-  chatInput.focus();
-});
-
-movie.addEventListener("waiting", waitForMovie);
-movie.addEventListener("playing", () => {
-  clearMovieWait();
-  updateMovieStatus("");
-});
-movie.addEventListener("error", showMovieError);
-movieDialog.addEventListener("close", () => {
-  clearMovieWait();
-  movie.pause();
-  updateMovieStatus("");
-});

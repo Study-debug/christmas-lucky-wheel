@@ -368,29 +368,19 @@ button, a { touch-action: manipulation; }
 }
 .message-sources li + li { margin-top: .2rem; }
 .message-sources a { color: #ffd7ec; overflow-wrap: anywhere; text-underline-offset: .16em; }
-.movie-choice { display: flex; gap: .5rem; margin-top: .55rem; }
-
-.small-button, .send-button {
+.send-button {
   min-height: 2.65rem;
   padding: .42rem .86rem;
-  border: 1px solid var(--line);
+  border: 1px solid #ffc6a774;
   border-radius: .68rem;
-  background: transparent;
-  color: var(--ink);
+  background: #ffc6a716;
+  color: #ffdfc7;
   font-weight: 740;
   cursor: pointer;
   white-space: nowrap;
 }
 
-.small-button:hover { background: #fce1e929; }
-
-.small-button--primary, .send-button {
-  border-color: #ffc6a774;
-  background: #ffc6a716;
-  color: #ffdfc7;
-}
-
-.small-button--primary:hover, .send-button:hover { background: #ffc6a731; }
+.send-button:hover { background: #ffc6a731; }
 .send-button:disabled { cursor: wait; opacity: .6; }
 .chat-status { margin: 0; padding: 0 1rem .5rem; color: var(--muted); font-size: .85rem; }
 
@@ -414,39 +404,6 @@ button, a { touch-action: manipulation; }
 }
 
 .chat-form input::placeholder { color: var(--muted); }
-
-.movie-dialog {
-  width: min(94vw, 48rem);
-  max-height: 90svh;
-  padding: clamp(.9rem, 4vw, 1.5rem);
-  border: 1px solid #efa2d36b;
-  border-radius: 1.25rem;
-  background: #25152b;
-  color: var(--ink);
-  text-align: center;
-}
-
-.movie-dialog::backdrop { background: #100814c9; backdrop-filter: blur(5px); }
-.movie-dialog h2 { margin: 0; font: 750 1.65rem var(--display); }
-.movie-dialog p { margin: .35rem 0 .85rem; color: var(--muted); }
-.movie-dialog video {
-  display: block;
-  width: 100%;
-  max-height: 56svh;
-  aspect-ratio: 16 / 9;
-  margin-bottom: 1rem;
-  border-radius: .55rem;
-  background: #08070a;
-}
-
-.movie-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: .55rem;
-}
-
-.movie-actions a { text-decoration: none; }
 
 @media (max-width: 420px) {
   .daju-app { width: calc(100% - 1.35rem); }
