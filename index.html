@@ -171,14 +171,14 @@
       .opening-screen[open] { transition-duration: 0ms; }
     }
   </style>
-  <link rel="preload" as="style" href="styles.css?v=weiwei-bear" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" as="style" href="styles.css?v=weiwei-voice" onload="this.onload=null;this.rel='stylesheet'">
   <link rel="preload" as="style" href="snow.css" onload="this.onload=null;this.rel='stylesheet'">
   <noscript>
-    <link rel="stylesheet" href="styles.css?v=weiwei-bear">
+    <link rel="stylesheet" href="styles.css?v=weiwei-voice">
     <link rel="stylesheet" href="snow.css">
   </noscript>
   <script src="daju-sound.js?v=arrival-volume" defer></script>
-  <script src="wheel.js?v=weiwei-bear" defer></script>
+  <script src="wheel.js?v=weiwei-voice" defer></script>
   <script src="stardust.js" defer></script>
 </head>
 <body>
@@ -319,7 +319,7 @@
     <div class="site-snow" aria-hidden="true"></div>
     <!-- Golden glitters by Mixkit, adapted under the Mixkit Stock Video Free License. -->
     <video class="letter-glitter" id="letter-glitter" src="letter-glitter.mp4" preload="none" muted playsinline aria-hidden="true"></video>
-    <audio id="bear-voice" src="bear-voice.mp3" preload="none"></audio>
+    <audio id="bear-voice" src="weiwei-usage.mp3" preload="none"></audio>
     <div class="celebration" id="celebration" aria-hidden="true"></div>
     <form method="dialog" class="result-close-form">
       <button type="submit" class="result-close" id="result-close" aria-label="关闭来信">×</button>
@@ -367,6 +367,7 @@
           <div><dt>定制</dt><dd>把想要的蛋糕或奶茶链接发给他。</dd></div>
           <div><dt>随机掉落</dt><dd>让他自己选，等一份惊喜。</dd></div>
         </dl>
+        <button class="bear-replay" id="bear-replay" type="button">播放使用说明</button>
       </div>
 
       <div class="greeting-stars" data-letter-panel="greeting" aria-hidden="true" hidden>✦ ❄ ✦</div>

@@ -694,21 +694,20 @@ h1 span { display: block; color: var(--gold); }
 .bear-mouth {
   left: 46.9%;
   top: 54.9%;
-  width: 8.8%;
-  height: 3.55%;
-  border-radius: 28% 29% 53% 52%;
-  background: radial-gradient(ellipse at 49% 94%, #ab6252 0 29%, #3c2018 46%);
-  box-shadow: inset 0 1px 1px #230f135c;
-  transform: translate(-50%, -25%) scaleY(var(--mouth-open, 0));
+  width: 13.8%;
+  height: 8.6%;
+  border-radius: 35% 35% 50% 50%;
+  background:
+    radial-gradient(ellipse at 50% 92%, #cc7968 0 26%, transparent 47%),
+    linear-gradient(#30150f, #4b2319);
+  box-shadow: inset 0 .06rem .14rem #220e0c;
+  transform: translate(-50%, -17%) scaleY(var(--mouth-open, 0));
   transform-origin: center 18%;
 }
 
 .usage:not([hidden]) .bear-figure { animation: bear-hop var(--bear-jump-duration) .12s both; }
 .usage:not([hidden]) .bear::after { animation: bear-shadow var(--bear-jump-duration) .12s both; }
 .bear-speaking .bear-portrait { animation: bear-sway .78s .52s ease-in-out infinite alternate; }
-.bear-speaking .bear:not(.audio-driven) .bear-mouth {
-  animation: bear-mouth-fallback .31s .19s ease-in-out infinite alternate;
-}
 .usage:not([hidden]) .bear-message p { animation: letter-reveal .36s .16s ease-out both; }
 .usage:not([hidden]) dl div { animation: letter-reveal .33s .36s ease-out both; }
 .usage:not([hidden]) dl div + div { animation-delay: .51s; }
@@ -751,15 +750,22 @@ h1 span { display: block; color: var(--gold); }
   21%, 71% { clip-path: inset(0 0 0 0); }
 }
 
-@keyframes bear-mouth-fallback {
-  from { transform: translate(-50%, -25%) scaleY(.12); }
-  to { transform: translate(-50%, -25%) scaleY(.8); }
-}
-
 .usage dl { margin: 0; }
 .usage dl div { margin-top: .55rem; padding: .66rem .8rem; border: 1px solid #e3bb7540; border-radius: .62rem; background: #e6c99e12; }
 .usage dt { color: var(--ivory); font-weight: 800; }
 .usage dd { margin: .25rem 0 0; font-size: .91rem; line-height: 1.5; }
+.bear-replay {
+  min-height: 2.65rem;
+  margin-top: .65rem;
+  padding: .35rem .75rem;
+  border: 1px solid #e3bb7566;
+  border-radius: 999px;
+  background: #e6c99e12;
+  color: var(--ivory);
+  font: inherit;
+  font-size: .86rem;
+  cursor: pointer;
+}
 .greeting-stars { margin-top: .55rem; color: var(--gold); font-size: 1.65rem; letter-spacing: .36em; }
 .result-dialog[data-stage="greeting"] { padding-top: 3.65rem; }
 .result-dialog[data-stage="greeting"] h2 { color: var(--gold); font-size: clamp(2.1rem, 9vw, 3.05rem); }
@@ -831,6 +837,6 @@ h1 span { display: block; color: var(--gold); }
 .motion-off { --spin-duration: 0ms; }
 .motion-off .is-spinning .wheel-pointer, .motion-off .is-spinning .wheel-light,
 .motion-off .is-spinning .wheel-glow, .motion-off .result-dialog[open], .motion-off .confetti,
-.motion-off .usage:not([hidden]) :is(.bear-figure, .bear-portrait, .bear-eye, .bear-mouth, p, dl div),
+.motion-off .usage:not([hidden]) :is(.bear-figure, .bear-portrait, .bear-eye, p, dl div),
 .motion-off .usage:not([hidden]) .bear::after,
 .motion-off .result-dialog [data-letter-panel] { animation: none; }

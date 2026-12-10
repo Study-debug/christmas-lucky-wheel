@@ -21,20 +21,29 @@ const summonDaju = document.getElementById("summon-daju");
 const letterPanels = document.querySelectorAll("[data-letter-panel]");
 const rewardCard = document.getElementById("reward-card");
 const letterGlitter = document.getElementById("letter-glitter");
-const bear = document.getElementById("bear");
 const bearMouth = document.getElementById("bear-mouth");
 const bearVoice = document.getElementById("bear-voice");
+const bearReplay = document.getElementById("bear-replay");
 const celebration = document.getElementById("celebration");
 const motionToggle = document.getElementById("motion-toggle");
 const soundToggle = document.getElementById("sound-toggle");
 const sectorAngle = 360 / wraps.length;
+const mouthFramesPerSecond = 25;
+// RMS levels (one byte per frame) measured from weiwei-usage.mp3 after encoding.
+const bearMouthLevels = atob(
+  "AAAAAAAAAAAAAAAAAAAAAAAAAAAS9///MoD+////////gGPE9P//////6yAAAAAAAFOszv//taP+////" +
+  "////8e/YlsTs66H/hv////+C/v///5EAAAAAAAAAA/r/5Kj////w/9KSUWD4/8P////pvJKDqrHD4Pvy" +
+  "qQAAAAAAAAAAAAAAAAAAAABryN////91/////6L6+///7DsAAAAAAAAAr///vf//okH////+Rf//////" +
+  "xQwDwP////3XZISXqehp/////////9ns////OvH//1xj/+tqrb3LoC8AAAAAAAAAAAAAAAAAAABEt9vp" +
+  "79eFqv/ymer/Xv/////s////ngAAAAAAAAC8///////N2/+2XsP/wK3X3erxz6b/3qY6AAAAAAAA6f//" +
+  "/7hB////2////////+v4bv//43MAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+);
 
 let rotation = 0;
 let spinning = false;
 let letterStage = null;
 let audioContext;
 let soundOutput;
-let bearAnalyser;
 let bearFrame;
 
 function randomIndex(count) {
@@ -138,30 +147,24 @@ function playBells(notes, { gap = .11, length = .55, delay = 0 } = {}) {
 }
 
 function playBearVoice() {
-  enableSound();
-  if (audioContext && !bearAnalyser) {
-    bearAnalyser = audioContext.createAnalyser();
-    bearAnalyser.fftSize = 512;
-    audioContext.createMediaElementSource(bearVoice).connect(bearAnalyser);
-    bearAnalyser.connect(soundOutput);
-    bear.classList.add("audio-driven");
-  }
+  if (bearVoice.error) bearVoice.load();
   bearVoice.currentTime = 0;
-  bearVoice.play().catch(() => {});
+  bearVoice.play().catch(error => {
+    if (error.name !== "AbortError") bearReplay.textContent = "重试朗读";
+  });
 }
 
 function startBearAnimation() {
+  bearReplay.textContent = "再听一遍";
   resultDialog.classList.add("bear-speaking");
-  if (!bearAnalyser || !motionToggle.checked) return;
 
   cancelAnimationFrame(bearFrame);
-  const samples = new Float32Array(bearAnalyser.fftSize);
-  let opening = 0;
   function animateMouth() {
-    bearAnalyser.getFloatTimeDomainData(samples);
-    const meanSquare = samples.reduce((sum, sample) => sum + sample * sample, 0) / samples.length;
-    const target = Math.min(1, Math.max(0, Math.sqrt(meanSquare) * 12 - .1));
-    opening += (target - opening) * .48;
+    const position = bearVoice.currentTime * mouthFramesPerSecond;
+    const frame = Math.floor(position);
+    const first = bearMouthLevels.charCodeAt(frame) || 0;
+    const next = bearMouthLevels.charCodeAt(frame + 1) || 0;
+    const opening = (first + (next - first) * (position - frame)) / 255;
     bearMouth.style.setProperty("--mouth-open", opening.toFixed(2));
     bearFrame = requestAnimationFrame(animateMouth);
   }
@@ -373,6 +376,8 @@ resultDialog.addEventListener("close", () => {
 });
 letterGlitter.addEventListener("playing", () => letterGlitter.classList.add("is-playing"));
 letterGlitter.addEventListener("ended", () => letterGlitter.classList.remove("is-playing"));
+bearReplay.addEventListener("click", playBearVoice);
 bearVoice.addEventListener("playing", startBearAnimation);
+bearVoice.addEventListener("waiting", stopBearAnimation);
 bearVoice.addEventListener("pause", stopBearAnimation);
 bearVoice.addEventListener("ended", stopBearAnimation);
