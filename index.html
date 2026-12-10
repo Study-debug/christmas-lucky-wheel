@@ -6,16 +6,173 @@
   <meta name="theme-color" content="#08070a">
   <meta name="description" content="转动圣诞幸运大转盘，拆开写给你的节日来信。">
   <title>圣诞幸运大转盘</title>
-  <link rel="stylesheet" href="styles.css?v=quiet-gift-entry">
-  <link rel="stylesheet" href="snow.css">
-  <script src="opening.js?v=mobile-media" defer></script>
+  <style>
+    :root { color-scheme: dark; background: #08070a; font-family: system-ui, sans-serif; }
+    body { margin: 0; }
+    .opening-screen[open] {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      padding: 0;
+      margin: 0;
+      overflow: hidden;
+      border: 0;
+      color: #fff2fa;
+      background: var(--night, #08070a);
+      transition: opacity .4s ease-out;
+    }
+
+    .opening-screen::backdrop { background: transparent; }
+    body:has(.opening-screen[open]) { overflow: hidden; }
+    .opening-screen.is-leaving { opacity: 0; }
+    .opening-screen::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 44% 39%, #ffd6e2 0 1px, transparent 3px),
+        radial-gradient(circle at 64% 46%, #eda8d4 0 1.2px, transparent 3.8px),
+        radial-gradient(circle at 39% 58%, #c880b5 0 1px, transparent 3px),
+        radial-gradient(ellipse at 50% 50%, #362034 0%, #160e1c 37%, var(--night, #08070a) 72%);
+      transition: opacity .24s ease-out;
+    }
+
+    .opening-screen.is-playing::before { opacity: 0; }
+
+    .opening-screen video {
+      position: relative;
+      display: block;
+      width: min(100vw, 177.78svh);
+      height: auto;
+      aspect-ratio: 16 / 9;
+      opacity: 0;
+      transition: opacity .24s ease-out;
+    }
+
+    .opening-screen.is-playing video { opacity: 1; }
+
+    .opening-screen button {
+      position: absolute;
+      z-index: 1;
+      display: grid;
+      justify-items: center;
+      gap: 1rem;
+      padding: 1.35rem 1.65rem;
+      border: 0;
+      border-radius: 1.5rem;
+      color: #fff2fa;
+      background: radial-gradient(ellipse at 50% 35%, #95477559, transparent 71%);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .opening-screen button:disabled { cursor: wait; }
+
+    .opening-launch {
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      transition: opacity .24s ease-out, visibility 0s;
+    }
+
+    .is-playing .opening-launch {
+      opacity: 0;
+      visibility: hidden;
+      transition-delay: 0s, .24s;
+    }
+
+    .is-playing .opening-present { animation-play-state: paused; }
+
+    .opening-present {
+      position: relative;
+      width: clamp(4.8rem, 20vw, 6.45rem);
+      aspect-ratio: 1;
+      transform-origin: center 90%;
+      filter: drop-shadow(0 .55rem 1.15rem #e778ad70);
+      animation: gift-wiggle 1.9s ease-in-out infinite;
+    }
+
+    .opening-present::before, .opening-present::after {
+      content: "";
+      position: absolute;
+      border: 1px solid #ffdcdfb0;
+      background:
+        linear-gradient(90deg, transparent 42%, #ffd7a3 42% 58%, transparent 58%),
+        repeating-linear-gradient(135deg, #ffc9e11a 0 2px, transparent 2px 7px),
+        linear-gradient(145deg, #f17fba, #af396b 69%, #782857);
+    }
+
+    .opening-present::before {
+      inset: 36% 8% 2%;
+      border-radius: .38rem .38rem 1rem 1rem;
+      box-shadow: inset -.35rem -.3rem .55rem #62204956;
+    }
+
+    .opening-present::after {
+      inset: 26% 1% 53%;
+      border-radius: .4rem;
+      box-shadow: 0 .21rem .5rem #5d254764;
+    }
+
+    .opening-present i {
+      position: absolute;
+      top: 8%;
+      right: 49%;
+      width: 29%;
+      height: 23%;
+      transform: rotate(18deg);
+      border: .26rem solid #ffe0ad;
+      border-radius: 79% 77% 14% 74%;
+      background: #b55480ad;
+    }
+
+    .opening-present i + i { right: auto; left: 49%; transform: scaleX(-1) rotate(18deg); }
+
+    #opening-label {
+      min-width: 4.7rem;
+      padding: .44rem .78rem;
+      border: 1px solid #ffcade8f;
+      border-radius: 999px;
+      background: #2e1229;
+      box-shadow: 0 .2rem .8rem #10050b93;
+    }
+
+    .opening-launch:focus-visible { outline: none; }
+    .opening-launch:focus-visible #opening-label { outline: 2px solid #ffd0e4; outline-offset: 3px; }
+
+    @keyframes gift-wiggle {
+      0%, 100% { transform: translateY(0) rotate(-5deg); }
+      31% { transform: translateY(-.65rem) rotate(7deg); }
+      58% { transform: translateY(.08rem) rotate(-5deg); }
+      76% { transform: translateY(-.22rem) rotate(2deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .opening-screen[open] { transition-duration: 0ms; }
+    }
+  </style>
+  <link rel="preload" as="style" href="styles.css?v=opening-first" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" as="style" href="snow.css" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript>
+    <link rel="stylesheet" href="styles.css?v=opening-first">
+    <link rel="stylesheet" href="snow.css">
+  </noscript>
   <script src="daju-sound.js?v=arrival-volume" defer></script>
   <script src="wheel.js?v=mobile-media" defer></script>
   <script src="stardust.js" defer></script>
 </head>
 <body>
   <dialog class="opening-screen" id="opening-screen" aria-label="圣诞开场">
-    <video id="opening-video" src="christmas-opening-mobile.mp4" poster="christmas-opening-poster.webp"
+    <video id="opening-video" data-src="christmas-opening-mobile.mp4"
       playsinline preload="none" aria-label="粉色星光汇成圣诞树和圣诞祝福"></video>
     <button class="opening-launch" id="opening-play" type="button" autofocus>
       <span class="opening-present" aria-hidden="true"><i></i><i></i></span>
@@ -23,6 +180,79 @@
     </button>
     <div class="site-snow" aria-hidden="true"></div>
   </dialog>
+  <script>
+    "use strict";
+    (() => {
+      const openingScreen = document.getElementById("opening-screen");
+      const openingVideo = document.getElementById("opening-video");
+      const openingPlay = document.getElementById("opening-play");
+      const openingLabel = document.getElementById("opening-label");
+      const reduceOpeningMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      let openingTimeout;
+
+      function stopOpeningWait() {
+        window.clearTimeout(openingTimeout);
+        openingTimeout = undefined;
+      }
+
+      function startOpeningWait() {
+        if (openingTimeout !== undefined || !openingScreen.open || openingScreen.classList.contains("is-leaving")) return;
+        openingTimeout = window.setTimeout(enterWheel, 4500);
+      }
+
+      function enterWheel() {
+        if (!openingScreen.open || openingScreen.classList.contains("is-leaving")) return;
+
+        stopOpeningWait();
+        const discardVideo = !openingVideo.ended;
+        openingVideo.pause();
+        function finishOpening() {
+          openingScreen.close();
+          if (discardVideo) {
+            openingVideo.removeAttribute("src");
+            openingVideo.load();
+          }
+          document.getElementById("spin-button")?.focus({ preventScroll: true });
+        }
+        if (reduceOpeningMotion.matches) {
+          finishOpening();
+          return;
+        }
+
+        openingScreen.classList.add("is-leaving");
+        window.setTimeout(finishOpening, 400);
+      }
+
+      async function playOpening() {
+        openingPlay.disabled = true;
+        openingLabel.textContent = "加载中…";
+        openingVideo.src = openingVideo.dataset.src;
+        startOpeningWait();
+        try {
+          await openingVideo.play();
+        } catch (error) {
+          if (error.name !== "NotAllowedError") {
+            enterWheel();
+            return;
+          }
+          openingVideo.muted = true;
+          await openingVideo.play().catch(enterWheel);
+        }
+      }
+
+      openingPlay.addEventListener("click", playOpening);
+      openingScreen.addEventListener("cancel", event => event.preventDefault());
+      openingVideo.addEventListener("playing", () => {
+        stopOpeningWait();
+        openingScreen.classList.add("is-playing");
+      });
+      openingVideo.addEventListener("waiting", () => { if (openingPlay.disabled) startOpeningWait(); });
+      openingVideo.addEventListener("ended", enterWheel);
+      openingVideo.addEventListener("error", enterWheel);
+      openingScreen.showModal();
+    })();
+  </script>
 
   <div class="site-snow" aria-hidden="true"></div>
   <canvas class="stardust" id="stardust" aria-hidden="true"></canvas>
