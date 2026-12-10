@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#08070a">
-  <meta name="description" content="转动圣诞幸运大转盘，拆开写给你的节日来信。">
+  <meta name="description" content="转动圣诞幸运大转盘，拆开写给薇薇熊的节日来信。">
   <title>圣诞幸运大转盘</title>
   <style>
     :root { color-scheme: dark; background: #08070a; font-family: system-ui, sans-serif; }
@@ -76,6 +76,17 @@
     }
 
     .opening-screen button:disabled { cursor: wait; }
+
+    .opening-status {
+      position: absolute;
+      z-index: 2;
+      inset: auto 0 max(1.5rem, env(safe-area-inset-bottom));
+      margin: 0;
+      color: #fff2fa;
+      text-align: center;
+      text-shadow: 0 1px 6px #08070a;
+      pointer-events: none;
+    }
 
     .opening-launch {
       top: 50%;
@@ -160,24 +171,25 @@
       .opening-screen[open] { transition-duration: 0ms; }
     }
   </style>
-  <link rel="preload" as="style" href="styles.css?v=opening-first" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" as="style" href="styles.css?v=weiwei-bear" onload="this.onload=null;this.rel='stylesheet'">
   <link rel="preload" as="style" href="snow.css" onload="this.onload=null;this.rel='stylesheet'">
   <noscript>
-    <link rel="stylesheet" href="styles.css?v=opening-first">
+    <link rel="stylesheet" href="styles.css?v=weiwei-bear">
     <link rel="stylesheet" href="snow.css">
   </noscript>
   <script src="daju-sound.js?v=arrival-volume" defer></script>
-  <script src="wheel.js?v=mobile-media" defer></script>
+  <script src="wheel.js?v=weiwei-bear" defer></script>
   <script src="stardust.js" defer></script>
 </head>
 <body>
   <dialog class="opening-screen" id="opening-screen" aria-label="圣诞开场">
-    <video id="opening-video" data-src="christmas-opening-mobile.mp4"
-      playsinline preload="none" aria-label="粉色星光汇成圣诞树和圣诞祝福"></video>
+    <video id="opening-video" data-src="christmas-opening-weiwei.mp4"
+      playsinline preload="none" aria-label="粉色星光汇成圣诞树，为薇薇熊送上圣诞祝福"></video>
     <button class="opening-launch" id="opening-play" type="button" autofocus>
       <span class="opening-present" aria-hidden="true"><i></i><i></i></span>
       <span id="opening-label">点我</span>
     </button>
+    <p class="opening-status" id="opening-status" role="status" hidden></p>
     <div class="site-snow" aria-hidden="true"></div>
   </dialog>
   <script>
@@ -187,32 +199,30 @@
       const openingVideo = document.getElementById("opening-video");
       const openingPlay = document.getElementById("opening-play");
       const openingLabel = document.getElementById("opening-label");
+      const openingStatus = document.getElementById("opening-status");
       const reduceOpeningMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const greetingHoldMs = 2500;
 
-      let openingTimeout;
+      let greetingTimer;
 
-      function stopOpeningWait() {
-        window.clearTimeout(openingTimeout);
-        openingTimeout = undefined;
+      function setOpeningStatus(message) {
+        openingStatus.textContent = message;
+        openingStatus.hidden = !message;
       }
 
-      function startOpeningWait() {
-        if (openingTimeout !== undefined || !openingScreen.open || openingScreen.classList.contains("is-leaving")) return;
-        openingTimeout = window.setTimeout(enterWheel, 4500);
+      function holdGreeting() {
+        window.clearTimeout(greetingTimer);
+        if (openingVideo.ended && openingScreen.open && !document.hidden) {
+          greetingTimer = window.setTimeout(enterWheel, greetingHoldMs);
+        }
       }
 
       function enterWheel() {
-        if (!openingScreen.open || openingScreen.classList.contains("is-leaving")) return;
+        if (!openingVideo.ended || !openingScreen.open || document.hidden
+          || openingScreen.classList.contains("is-leaving")) return;
 
-        stopOpeningWait();
-        const discardVideo = !openingVideo.ended;
-        openingVideo.pause();
         function finishOpening() {
           openingScreen.close();
-          if (discardVideo) {
-            openingVideo.removeAttribute("src");
-            openingVideo.load();
-          }
           document.getElementById("spin-button")?.focus({ preventScroll: true });
         }
         if (reduceOpeningMotion.matches) {
@@ -224,32 +234,49 @@
         window.setTimeout(finishOpening, 400);
       }
 
+      function showOpeningRetry() {
+        if (openingVideo.ended || !openingPlay.disabled) return;
+        openingScreen.classList.remove("is-playing");
+        setOpeningStatus("");
+        openingLabel.textContent = "加载失败，点我重试";
+        openingPlay.disabled = false;
+        openingPlay.focus({ preventScroll: true });
+      }
+
       async function playOpening() {
         openingPlay.disabled = true;
         openingLabel.textContent = "加载中…";
+        openingVideo.muted = false;
         openingVideo.src = openingVideo.dataset.src;
-        startOpeningWait();
         try {
           await openingVideo.play();
         } catch (error) {
           if (error.name !== "NotAllowedError") {
-            enterWheel();
+            showOpeningRetry();
             return;
           }
           openingVideo.muted = true;
-          await openingVideo.play().catch(enterWheel);
+          await openingVideo.play().catch(showOpeningRetry);
         }
       }
 
       openingPlay.addEventListener("click", playOpening);
       openingScreen.addEventListener("cancel", event => event.preventDefault());
       openingVideo.addEventListener("playing", () => {
-        stopOpeningWait();
+        setOpeningStatus("");
         openingScreen.classList.add("is-playing");
       });
-      openingVideo.addEventListener("waiting", () => { if (openingPlay.disabled) startOpeningWait(); });
-      openingVideo.addEventListener("ended", enterWheel);
-      openingVideo.addEventListener("error", enterWheel);
+      openingVideo.addEventListener("waiting", () => {
+        if (openingScreen.classList.contains("is-playing") && !openingVideo.ended) {
+          setOpeningStatus("视频缓冲中…");
+        }
+      });
+      openingVideo.addEventListener("ended", () => {
+        setOpeningStatus("");
+        holdGreeting();
+      });
+      openingVideo.addEventListener("error", showOpeningRetry);
+      document.addEventListener("visibilitychange", holdGreeting);
       openingScreen.showModal();
     })();
   </script>
@@ -298,7 +325,7 @@
       <button type="submit" class="result-close" id="result-close" aria-label="关闭来信">×</button>
     </form>
     <div class="letter-content" aria-live="polite">
-      <h2 id="result-title">一封节日来信</h2>
+      <h2 id="result-title">给薇薇熊的节日来信</h2>
 
       <div class="envelope-wrap" data-letter-panel="sealed rewards">
         <div class="envelope">
@@ -327,7 +354,7 @@
           <div class="bear" id="bear" aria-hidden="true">
             <div class="bear-figure">
               <div class="bear-portrait">
-                <img class="bear-image" src="plush-bear-cutout.webp" width="502" height="804" alt="">
+                <img class="bear-image" src="weiwei-bear.webp" width="320" height="339" alt="" loading="lazy" decoding="async">
                 <span class="bear-eye bear-eye--left"></span>
                 <span class="bear-eye bear-eye--right"></span>
                 <span class="bear-mouth" id="bear-mouth"></span>

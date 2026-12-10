@@ -2,7 +2,7 @@
 
 const wraps = ["gold", "berry", "pine"];
 const letterStages = {
-  sealed: { title: "一封节日来信", action: "拆信" },
+  sealed: { title: "给薇薇熊的节日来信", action: "拆信" },
   rewards: { title: "信里的节日奖励", action: "使用方式" },
   instructions: { title: "使用方式", action: "收下祝福" },
   greeting: { title: "双旦快乐", action: "再转一次" },
