@@ -170,6 +170,10 @@
     @media (prefers-reduced-motion: reduce) {
       .opening-screen[open] { transition-duration: 0ms; }
     }
+
+    @media (max-width: 820px) {
+      .opening-screen.is-playing .site-snow { display: none; }
+    }
   </style>
   <link rel="preload" as="style" href="styles.css?v=weiwei-voice" onload="this.onload=null;this.rel='stylesheet'">
   <link rel="preload" as="style" href="snow.css" onload="this.onload=null;this.rel='stylesheet'">
@@ -184,10 +188,11 @@
 <body>
   <dialog class="opening-screen" id="opening-screen" aria-label="圣诞开场">
     <video id="opening-video" data-src="christmas-opening-weiwei.mp4"
+      data-mobile-src="christmas-opening-weiwei-lite.mp4"
       playsinline preload="none" aria-label="粉色星光汇成圣诞树，为薇薇熊送上圣诞祝福"></video>
-    <button class="opening-launch" id="opening-play" type="button" autofocus>
+    <button class="opening-launch" id="opening-play" type="button" autofocus disabled>
       <span class="opening-present" aria-hidden="true"><i></i><i></i></span>
-      <span id="opening-label">点我</span>
+      <span id="opening-label">视频准备中…</span>
     </button>
     <p class="opening-status" id="opening-status" role="status" hidden></p>
     <div class="site-snow" aria-hidden="true"></div>
@@ -201,9 +206,12 @@
       const openingLabel = document.getElementById("opening-label");
       const openingStatus = document.getElementById("opening-status");
       const reduceOpeningMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const openingSource = window.matchMedia("(max-width: 820px)").matches || navigator.connection?.saveData
+        ? openingVideo.dataset.mobileSrc : openingVideo.dataset.src;
       const greetingHoldMs = 2500;
 
       let greetingTimer;
+      let openingObjectUrl;
 
       function setOpeningStatus(message) {
         openingStatus.textContent = message;
@@ -235,19 +243,52 @@
       }
 
       function showOpeningRetry() {
-        if (openingVideo.ended || !openingPlay.disabled) return;
+        if (openingVideo.ended || !openingScreen.open || !openingPlay.disabled) return;
         openingScreen.classList.remove("is-playing");
+        openingVideo.removeAttribute("src");
+        releaseOpeningVideo();
         setOpeningStatus("");
         openingLabel.textContent = "加载失败，点我重试";
         openingPlay.disabled = false;
         openingPlay.focus({ preventScroll: true });
       }
 
+      function releaseOpeningVideo() {
+        if (!openingObjectUrl) return;
+        URL.revokeObjectURL(openingObjectUrl);
+        openingObjectUrl = undefined;
+      }
+
+      async function prepareOpening() {
+        openingPlay.disabled = true;
+        openingLabel.textContent = "视频准备中…";
+        const download = new AbortController();
+        const deadline = window.setTimeout(() => download.abort(), 45000);
+
+        try {
+          if (location.protocol === "file:") {
+            openingVideo.src = openingSource;
+          } else {
+            // Fetch the entire clip first so mobile data cannot interrupt playback.
+            const response = await fetch(openingSource, { signal: download.signal });
+            if (!response.ok) throw new Error("Opening video download failed");
+            openingObjectUrl = URL.createObjectURL(await response.blob());
+            openingVideo.src = openingObjectUrl;
+          }
+          openingLabel.textContent = "点我";
+          openingPlay.disabled = false;
+          openingPlay.focus({ preventScroll: true });
+        } catch {
+          showOpeningRetry();
+        } finally {
+          window.clearTimeout(deadline);
+        }
+      }
+
       async function playOpening() {
         openingPlay.disabled = true;
-        openingLabel.textContent = "加载中…";
+        openingLabel.textContent = "即将播放…";
         openingVideo.muted = false;
-        openingVideo.src = openingVideo.dataset.src;
         try {
           await openingVideo.play();
         } catch (error) {
@@ -260,8 +301,12 @@
         }
       }
 
-      openingPlay.addEventListener("click", playOpening);
+      openingPlay.addEventListener("click", () => {
+        if (openingVideo.hasAttribute("src")) playOpening();
+        else prepareOpening();
+      });
       openingScreen.addEventListener("cancel", event => event.preventDefault());
+      openingScreen.addEventListener("close", releaseOpeningVideo);
       openingVideo.addEventListener("playing", () => {
         setOpeningStatus("");
         openingScreen.classList.add("is-playing");
@@ -278,6 +323,7 @@
       openingVideo.addEventListener("error", showOpeningRetry);
       document.addEventListener("visibilitychange", holdGreeting);
       openingScreen.showModal();
+      prepareOpening();
     })();
   </script>
 
