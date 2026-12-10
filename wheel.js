@@ -274,6 +274,8 @@ function openLetter() {
 function spin() {
   if (spinning) return;
   enableSound();
+  letterGlitter.preload = "auto";
+  if (soundToggle.checked) bearVoice.preload = "auto";
 
   const sector = randomIndex(wraps.length);
   const offsetWithinSector = randomIndex(55) - 27;

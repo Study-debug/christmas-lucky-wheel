@@ -8,14 +8,14 @@
   <title>圣诞幸运大转盘</title>
   <link rel="stylesheet" href="styles.css?v=quiet-gift-entry">
   <link rel="stylesheet" href="snow.css">
-  <script src="opening.js?v=opening-music" defer></script>
+  <script src="opening.js?v=mobile-media" defer></script>
   <script src="daju-sound.js?v=arrival-volume" defer></script>
-  <script src="wheel.js?v=daju-audio" defer></script>
+  <script src="wheel.js?v=mobile-media" defer></script>
   <script src="stardust.js" defer></script>
 </head>
 <body>
   <dialog class="opening-screen" id="opening-screen" aria-label="圣诞开场">
-    <video id="opening-video" src="christmas-opening-music.mp4" poster="christmas-opening-poster.webp"
+    <video id="opening-video" src="christmas-opening-mobile.mp4" poster="christmas-opening-poster.webp"
       playsinline preload="none" aria-label="粉色星光汇成圣诞树和圣诞祝福"></video>
     <button class="opening-launch" id="opening-play" type="button" autofocus>
       <span class="opening-present" aria-hidden="true"><i></i><i></i></span>
@@ -61,8 +61,8 @@
   <dialog class="result-dialog" id="result-dialog" aria-labelledby="result-title">
     <div class="site-snow" aria-hidden="true"></div>
     <!-- Golden glitters by Mixkit, adapted under the Mixkit Stock Video Free License. -->
-    <video class="letter-glitter" id="letter-glitter" src="letter-glitter.mp4" preload="auto" muted playsinline aria-hidden="true"></video>
-    <audio id="bear-voice" src="bear-voice.mp3" preload="auto"></audio>
+    <video class="letter-glitter" id="letter-glitter" src="letter-glitter.mp4" preload="none" muted playsinline aria-hidden="true"></video>
+    <audio id="bear-voice" src="bear-voice.mp3" preload="none"></audio>
     <div class="celebration" id="celebration" aria-hidden="true"></div>
     <form method="dialog" class="result-close-form">
       <button type="submit" class="result-close" id="result-close" aria-label="关闭来信">×</button>
